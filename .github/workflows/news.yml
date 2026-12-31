@@ -24,6 +24,8 @@ jobs:
           node scripts/news.mjs out/news.json || echo "::warning::news failed"
           node scripts/sports.mjs out/sports.json || echo "::warning::sports failed"
           ls out/*.json
+        env:
+          FORCE: ${{ github.event_name != 'schedule' && '1' || '' }} # always refresh after a change
       # The results live alone on the news-data branch, replaced each time.
       - run: |
           cd out
