@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bot li small{display:block;color:#b2b5be;font-size:13px}#bot li>:last-child{text-align:right;flex:none}
 #bot h3{font-size:16px;margin:16px 0 6px}#bot summary{cursor:pointer;padding:12px 0;min-height:44px}
 #bot table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#bot th,#bot td{padding:7px 4px;border-top:1px solid #2a2e39;text-align:right;font-weight:400}#bot th:first-child{text-align:left}
-#plans,#bots{margin-top:10px}#bots button small{display:block}#heads a{color:inherit}#bots{flex-wrap:wrap}#bots button{flex:1 1 40%!important}#score{margin-top:12px;overflow-x:auto}#score table{width:100%}#plans button,#bots button{flex:1;padding:0 8px;border-color:#434651}#plans button[aria-pressed=true],#bots button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+#rules li button{min-width:64px;min-height:44px}#rules li>div:first-child{flex:1}#rules small{display:block}#glance h2{font-size:18px;margin:0 0 8px}#glance table{width:100%}#rules h3{margin-top:16px}#linkbox label{display:block;margin-top:12px}#take{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}#incoming{position:fixed;inset:auto 12px 12px;z-index:9;background:#1e222d;color:#fff;border:1px solid #787b86;border-radius:12px;padding:14px;max-width:520px;margin:auto}#incoming button{margin-right:10px;min-height:44px;padding:0 14px}#plans,#bots{margin-top:10px}#bots button small{display:block}#heads a{color:inherit}#bots{flex-wrap:wrap}#bots button{flex:1 1 40%!important}#score{margin-top:12px;overflow-x:auto}#score table{width:100%}#plans button,#bots button{flex:1;padding:0 8px;border-color:#434651}#plans button[aria-pressed=true],#bots button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
 #times{margin:6px 0 12px;gap:6px}#times button{flex:1 1 30%;padding:0 6px;font-size:14px;border-color:#434651}#times button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}#ownbox{display:block;margin:0 0 12px}#own{font:inherit;width:110px;min-height:44px;margin-left:8px;padding:0 10px;border-radius:8px;border:1px solid #787b86;background:#1e222d;color:#fff}#bot #countdown{margin:10px 0 0;font-size:17px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 #wipe{font-size:14px;margin-top:10px;border-color:#434651}
 #kalshi{display:block;text-align:center;padding:13px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600;text-decoration:none}
@@ -69,7 +69,7 @@ body[data-page=sports] main>:not(#sides):not(#sports):not(#care),body:not([data-
 #round{font-size:15px}
 footer{font-size:14px;margin-top:auto}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
-</style></head><body><main>
+</style></head><body><div id="incoming" role="alertdialog" aria-label="Copy from your other device" hidden><p>Replace the money, trades, rules and picks on this device with the ones in this link?</p><button id="takeyes">Yes, replace</button><button id="takeno">No, keep mine</button></div><main>
 <nav id="sides" aria-label="Page"><button data-side="prices">Prices</button><button data-side="sports">Sports picks</button></nav>
 <nav id="assets" aria-label="What to track"><button data-a="btc">Bitcoin</button><button data-a="eth">Ethereum</button><button data-a="gold">Gold</button></nav>
 <h1 id="name"></h1>
@@ -90,30 +90,23 @@ footer{font-size:14px;margin-top:auto}
 <div id="chart" role="img" aria-label="Candle chart. Green candles closed higher, red candles closed lower."></div>
 <nav id="tools" aria-label="Indicators"><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button><button id="reset">Reset zoom</button></nav></div>
 <section id="signals" hidden><h2 id="overall"></h2><ul id="votes"></ul><p>Indicators only describe recent moves and are often wrong. This is not financial advice.</p></section>
-<section id="bot"><h2>Practice bots</h2>
-<p>Pretend money only. Each bot starts with 50¢ and tries to grow it, using real prices. They trade up or down and switch when the price turns. After a win, half the profit is put away and the other half is doubled onto the next trade.</p>
+<section id="bot"><h2>Practice bot</h2>
+<p>Pretend money only. One bot starts with 50¢ and tries to grow it with real Bitcoin, Ethereum and gold prices. It mixes the price, the chart, the news and the Kalshi round into one vote.</p>
 <h3>Profit target</h3><nav id="plans" aria-label="Profit target"><button data-p="quick">+0.1% quick</button><button data-p="two">+2%</button><button data-p="three">+3%</button></nav><p id="plan"></p>
 <h3>Run for how long?</h3><nav id="times" aria-label="How long to run"><button data-t="15">15 min</button><button data-t="30">30 min</button><button data-t="60">1 hour</button><button data-t="120">2 hours</button><button data-t="own">My own</button><button data-t="0">No limit</button></nav>
 <label id="ownbox" hidden>Minutes <input id="own" type="number" inputmode="numeric" min="1" max="1440" step="1"></label>
-<button id="run" aria-pressed="false">Run bots</button><p id="countdown" role="timer" hidden></p>
+<button id="run" aria-pressed="false">Run bot</button><p id="countdown" role="timer" hidden></p>
 <div id="totals"><div><small>Practice profit</small><b id="gross"></b></div><div><small>Wins</small><b id="hits"></b></div></div>
 <p id="botnote" role="status"></p>
-<div id="score"></div><p id="saved"></p>
-<nav id="bots" aria-label="Which bot to show"><button data-k="team">Team</button><button data-k="price">Price bot</button><button data-k="chart">Chart bot</button><button data-k="news">News bot</button><button data-k="kalshi">Kalshi</button></nav><p id="about"></p>
 <ul id="open"></ul>
-<div id="newsbox" hidden><h3>News it read</h3><p id="newsnote"></p><ul id="heads"></ul></div>
+<div id="score"></div><p id="saved"></p>
 <h3>Trade log</h3><ul id="done"></ul><button id="wipe">Start over</button>
-<details><summary>Team bot test results</summary><p>What 50¢ would have become on past prices: 10 days for +0.1%, about 1 year for +2% and +3%. Old news scores do not exist, so this tests the price and chart bots agreeing. It skips quiet hours and puts away half of each win.</p><table><tr><th>Target and market</th><th>Trades</th><th>Wins</th><th>No fees</th><th>0.5% fee</th><th>Just holding</th></tr><tr><th>+0.1% Bitcoin</th><td>273</td><td>59%</td><td>51¢</td><td>20¢</td><td>54¢</td></tr><tr><th>+0.1% Ethereum</th><td>297</td><td>52%</td><td>50¢</td><td>18¢</td><td>52¢</td></tr><tr><th>+0.1% Gold</th><td>107</td><td>52%</td><td>50¢</td><td>35¢</td><td>48¢</td></tr><tr><th>+2% Bitcoin</th><td>470</td><td>37%</td><td>51¢</td><td>15¢</td><td>29¢</td></tr><tr><th>+2% Ethereum</th><td>529</td><td>42%</td><td>58¢</td><td>16¢</td><td>27¢</td></tr><tr><th>+2% Gold</th><td>231</td><td>32%</td><td>50¢</td><td>24¢</td><td>33¢</td></tr><tr><th>+3% Bitcoin</th><td>337</td><td>34%</td><td>54¢</td><td>22¢</td><td>29¢</td></tr><tr><th>+3% Ethereum</th><td>390</td><td>36%</td><td>58¢</td><td>22¢</td><td>27¢</td></tr><tr><th>+3% Gold</th><td>194</td><td>31%</td><td>52¢</td><td>29¢</td><td>33¢</td></tr></table></details>
-<details><summary>Price bot test results: 200 tests of each</summary>
-<p>Average profit per $1,000 traded, on past prices: 10 days for +0.1%, about 1 year for +2% and +3%. These include switching direction and break-even protection. Together they lowered the average win rate from 74% to 38%, because many trades now close early.</p>
-<table><tr><th>Target and market</th><th>Wins</th><th>Broke even</th><th>No fees</th><th>0.1% fee</th><th>0.5% fee</th></tr><tr><th>+0.1% Bitcoin</th><td>61%</td><td>25%</td><td>+$0.10</td><td>−$1.90</td><td>−$9.90</td></tr><tr><th>+0.1% Ethereum</th><td>60%</td><td>25%</td><td>+$0.03</td><td>−$1.97</td><td>−$9.97</td></tr><tr><th>+0.1% Gold</th><td>57%</td><td>9%</td><td>+$0.18</td><td>−$1.82</td><td>−$9.82</td></tr><tr><th>+2% Bitcoin</th><td>39%</td><td>22%</td><td>+$0.93</td><td>−$1.08</td><td>−$9.08</td></tr><tr><th>+2% Ethereum</th><td>41%</td><td>32%</td><td>+$1.79</td><td>−$0.21</td><td>−$8.22</td></tr><tr><th>+2% Gold</th><td>34%</td><td>15%</td><td>+$1.25</td><td>−$0.74</td><td>−$8.74</td></tr><tr><th>+3% Bitcoin</th><td>28%</td><td>27%</td><td>−$0.07</td><td>−$2.07</td><td>−$10.07</td></tr><tr><th>+3% Ethereum</th><td>34%</td><td>32%</td><td>+$1.47</td><td>−$0.53</td><td>−$8.54</td></tr><tr><th>+3% Gold</th><td>35%</td><td>9%</td><td>+$1.48</td><td>−$0.52</td><td>−$8.51</td></tr></table>
-<p style="margin-top:10px">Fees are charged when buying and again when selling. Every version lost money with a 0.5% fee. Past results do not predict future ones.</p></details>
-<details><summary>Chart bot test results: 200 tests of each</summary><p>Same tests as the price bot.</p><table><tr><th>Target and market</th><th>Wins</th><th>Broke even</th><th>No fees</th><th>0.1% fee</th><th>0.5% fee</th></tr><tr><th>+0.1% Bitcoin</th><td>44%</td><td>25%</td><td>−$0.08</td><td>−$2.08</td><td>−$10.08</td></tr><tr><th>+0.1% Ethereum</th><td>41%</td><td>26%</td><td>−$0.16</td><td>−$2.17</td><td>−$10.17</td></tr><tr><th>+0.1% Gold</th><td>29%</td><td>10%</td><td>−$0.13</td><td>−$2.13</td><td>−$10.13</td></tr><tr><th>+2% Bitcoin</th><td>36%</td><td>19%</td><td>+$1.50</td><td>−$0.50</td><td>−$8.51</td></tr><tr><th>+2% Ethereum</th><td>27%</td><td>27%</td><td>−$1.50</td><td>−$3.50</td><td>−$11.50</td></tr><tr><th>+2% Gold</th><td>32%</td><td>8%</td><td>+$0.36</td><td>−$1.64</td><td>−$9.64</td></tr><tr><th>+3% Bitcoin</th><td>32%</td><td>15%</td><td>+$1.46</td><td>−$0.54</td><td>−$8.54</td></tr><tr><th>+3% Ethereum</th><td>26%</td><td>21%</td><td>−$0.38</td><td>−$2.38</td><td>−$10.38</td></tr><tr><th>+3% Gold</th><td>32%</td><td>3%</td><td>+$0.38</td><td>−$1.62</td><td>−$9.62</td></tr></table></details>
-<details><summary>News bot test results</summary><p>This bot's own headline counts have no past record to test. As the closest check, we compared the overall tone of Bitcoin news with the price over 651 days in 2025 and 2026. News tone pointed the right way for the next day 341 times (52%), about the same as a coin flip.</p>
-<p>In 200 tests of trading on that tone, without switching direction or break-even protection, the average result per $1,000 trade was −$0.80 at the +2% target and +$2.55 at +3%, before fees. With a 0.5% fee both lost money. Ethereum and gold news were not tested.</p></details>
-<details><summary>Kalshi bot test results</summary><p>Tested on real Kalshi prices from 675 past Bitcoin and Ethereum rounds. These numbers come from the 338 newest rounds.</p>
-<table><tr><th>Trades</th><td>613</td></tr><tr><th>Wins</th><td>70%</td></tr><tr><th>Average result before fees</th><td>+0.2¢ per $1 bet</td></tr><tr><th>Average result after fees</th><td>−2.0¢ per $1 bet</td></tr><tr><th>50¢ would have become</th><td>12¢</td></tr></table>
-<p style="margin-top:10px">132 versions were tried and none made money after Kalshi's fees. The app's estimated prices were about 4¢ away from the real ones on average.</p></details></section>
+<details id="rulebox"><summary>The 100 rules it uses (<span id="ruleon"></span> on)</summary><p>Tap a rule to switch it on or off. The arrows show how each rule votes now on Bitcoin, Ethereum and gold. Rules marked "not tested" were not part of the tests on past prices.</p><button id="tested">Back to the tested settings</button><div id="rules"></div></details>
+<details><summary>News it read</summary><p id="newsnote"></p><ul id="heads"></ul></details>
+<details><summary>Test results: 10,000 runs of each</summary><p>Each run started a trade at a random moment in past prices that were not used to choose the rules: about 14 days for +0.1%, and Bitcoin and Ethereum from 2022 to 2024 for +2% and +3%. Results are the average per $1,000 trade. About 8,200 to 8,600 of each 10,000 were different trades.</p><table><tr><th>Target</th><th>Wins, old exits</th><th>Wins now</th><th>No fees</th><th>0.1% fee</th><th>0.5% fee</th></tr><tr><th>+0.1%</th><td>43%</td><td>91%</td><td>−$0.08</td><td>−$2.08</td><td>−$10.08</td></tr><tr><th>+2%</th><td>27%</td><td>77%</td><td>+$0.03</td><td>−$1.97</td><td>−$9.98</td></tr><tr><th>+3%</th><td>23%</td><td>74%</td><td>+$0.88</td><td>−$1.13</td><td>−$9.14</td></tr></table>
+<p style="margin-top:10px">More wins did not mean more money. A win is small and a loss is bigger, so before fees it about breaks even, and after fees it loses. Old exits means switching sides any time and break-even protection. Those are now off, and you can switch them back on in the rules. News, the Kalshi round and following Bitcoin were not in these tests.</p></details>
+<details><summary>Kalshi demo account bot (Windows PC)</summary><p>A separate small program for your computer. It trades Kalshi's 15-minute Bitcoin and Ethereum rounds on Kalshi's demo site with fake money. It cannot reach a real account.</p><p><a href="kalshi-demo.zip" download>Download it</a>, unzip it, and follow READ-ME-FIRST. You need a free demo account from <a href="https://demo.kalshi.co" target="_blank" rel="noopener">demo.kalshi.co</a>. In tests on 675 past real rounds, this way of trading lost money after fees.</p></details>
+<details id="linkbox"><summary>Use it on my phone and my PC</summary><p>This copies your money, trades, rules and sports picks to your other device. It is a copy, not a live connection, so run the bot on one device at a time and copy again when you switch.</p><button id="give">Copy my link</button><p id="gave" role="status"></p><label>On the other device, open the link or paste it here <input id="take" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste link"></label></details></section>
 <div id="range"></div>
 <div id="round" hidden><span id="target"></span></div>
 <a id="kalshi" href="https://kalshi.com/markets/kxbtc15m" target="_blank" rel="noopener">Open Bitcoin on Kalshi</a>
@@ -125,8 +118,10 @@ footer{font-size:14px;margin-top:auto}
 <nav id="views" aria-label="Singles or packages"><button data-v="one">One team at a time</button><button data-v="pack">Packages</button></nav>
 <nav id="pays" aria-label="How much it pays"><button data-y="any">Safer</button><button data-y="big">Bigger payout</button><button data-y="risk">Risky, pays most</button></nav>
 <nav id="counts" aria-label="How many picks"><button data-c="3">Best 3</button><button data-c="5">Best 5</button><button data-c="10">Best 10</button><button data-c="99">All games</button></nav>
+<h3 style="margin:12px 0 0">If I put in</h3><nav id="amounts" aria-label="How much money to show"><button data-m2="1">$1</button><button data-m2="5">$5</button><button data-m2="10">$10</button><button data-m2="20">$20</button><button data-m2="50">$50</button></nav>
 <p id="sportsnote" role="status">Loading games…</p>
 <p id="how" hidden>The green button opens each team's game on Kalshi, one tap at a time. To bet them together, use Kalshi's combo builder and add the same teams. Kalshi sets its own combo price, so the payout here is an estimate.</p>
+<div id="glance" class="box" hidden></div>
 <div id="cards" style="display:grid;gap:12px"></div>
 <div class="box"><h2 style="font-size:18px;margin:0">My picks</h2><p id="slipnote"></p><ul id="slip"></ul></div>
 <details class="box"><summary>How often the bots were right</summary><div id="sportsrecord"></div><p>What would have happened betting $1 on every pick at Kalshi's real price just before the game, over 691 NBA, NFL and NHL games this season:</p>
@@ -137,7 +132,7 @@ footer{font-size:14px;margin-top:auto}
 <footer><div id="note"></div><div id="status"></div>Shows what the price has already done. It does not predict what comes next.</footer>
 <p id="care">Picks are estimates and can lose. Only bet what you can afford to lose. If betting stops being fun, call 1-800-GAMBLER (US).</p>
 </main><script src="lightweight-charts.js"></script>
-<script src="bot.js"></script>
+<script src="bot.js"></script><script src="ideas.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), HOUR=3600, Q=900; // Kalshi's rounds run :00, :15, :30, :45
@@ -501,149 +496,119 @@ $('modes').onclick=e=>{const v=e.target.dataset.m;if(v&&v!==mode){mode=v;save('m
 function ground(v){document.body.dataset.bg=v;press('b',v);document.querySelector('meta[name=theme-color]').content={black:'#000000',blue:'#0a1f4d',color:'#0b5d3b'}[v]}
 $('grounds').onclick=e=>{const v=e.target.dataset.b;if(v){save('ground',v);ground(v)}};
 ground(recall('ground',{black:1,blue:1,color:1},'black'));press('w',win);
-// ---- Practice bot. It never touches real money or any account.
+// ---- Practice bot. It never touches real money or any account. Its 100 rules are in ideas.js.
 const PLANS={
-  quick:{rule:'bounce',tp:.001,sl:.01,hold:240*60,every:60,view:'15m',cool:900,say:'Takes profit at +0.1% and gets out at −1%. Trades last minutes.'},
-  two:{rule:'breakout',tp:.02,sl:.06,hold:1/0,every:3600,view:'7d',cool:4*3600,say:'Takes profit at +2% and gets out at −6%. Trades can last days.'},
-  three:{rule:'breakout',tp:.03,sl:.06,hold:1/0,every:3600,view:'7d',cool:4*3600,say:'Takes profit at +3% and gets out at −6%. Trades can last days.'}};
-const START=.5,FEE=.005,LIMIT=.1; // each bot starts with 50 cents and stops for the day after losing 10%
-const K=Bot.KALSHI,ROUNDS=['btc','eth']; // Kalshi's 15-minute rounds
+  quick:{tp:.001,sl:.01,hold:4*3600,every:60,view:'15m',cool:900,say:'Takes profit at +0.1% and gets out at −1%. Trades last minutes.'},
+  two:{tp:.02,sl:.06,hold:240*3600,every:3600,view:'7d',cool:4*3600,say:'Takes profit at +2% and gets out at −6%. Trades can last days.'},
+  three:{tp:.03,sl:.06,hold:240*3600,every:3600,view:'7d',cool:4*3600,say:'Takes profit at +3% and gets out at −6%. Trades can last days.'}};
+const START=.5,FEE=.005,LIMIT=.1,GOAL=.05,NEED=.2; // starts with 50 cents; trades when votes are at least 60 to 40
 let plan=recall('plan',PLANS,'three'),botSeen=0;
 const TIMES={15:1,30:1,60:1,120:1,own:1,0:1};
 let lasts=recall('lasts',TIMES,'60'),own=60;try{const v=Math.round(+localStorage.getItem('own'));if(v>=1&&v<=1440)own=v}catch{}
-const BOTS={
-  team:{say:()=>'The price, chart and news bots vote. It trades only when at least two of them agree.',wait:a=>'Votes: '+['price','chart','news'].map(k=>k+' '+({1:'up','-1':'down'}[votes[a]?.[k]]??'none')).join(', ')},
-  price:{say:()=>plan==='quick'?'Buys after a fast drop, or sells after a fast spike.':'Follows a price that breaks out of its recent range.',wait:()=>plan==='quick'?'Watching for a fast drop or spike…':'Watching for a breakout, checked every hour…'},
-  chart:{say:()=>'Reads the trend, RSI and MACD lines. It trades only when all three point the same way.',wait:()=>'Waiting for the chart lines to agree…'},
-  news:{say:()=>'Reads headlines from the last day and counts the good and bad ones. It buys on good news and sells on bad news.',wait:a=>{const n=newsOf(a);return n?n.side?'Ready to trade…':'News is mixed: '+n.good+' good, '+n.bad+' bad':'No fresh news yet'}},
-  kalshi:{say:()=>'Plays 15-minute rounds like Kalshi\'s on Bitcoin and Ethereum. It backs the side that is ahead, sells at +10¢ or −20¢ per $1 contract, then looks for another. Kalshi does not let this app read its prices, so contract prices are estimates from the Coinbase price.',wait:a=>ROUNDS.includes(a)?'Waiting for a clear side…':'Kalshi bot skips gold'}};
+let rules=new Set(Ideas.TESTED);try{const o=JSON.parse(localStorage.getItem('rules'));if(Array.isArray(o))rules=new Set(o.filter(n=>Number.isInteger(n)&&n>0&&n<=100))}catch{}
 const NEWS='https://raw.githubusercontent.com/teiah2008/price-up-or-down/news-data/news.json';
-let news=null,newsAt=0,votes={},quiet={};
-const newsOf=a=>news&&now()-news.updated<4*3600?news.assets[a]:null; // older news is ignored
+let news=null,newsAt=0,views={};
+const newsOf=a=>news&&(!rules.has(100)||now()-news.updated<4*3600)?news.assets[a]:null;
 async function getNews(){
   if(now()-newsAt<300)return;newsAt=now();
   try{const r=await fetch(NEWS+'?t='+Math.floor(now()/300),{signal:AbortSignal.timeout(10000)}),n=await r.json();if(r.ok&&Number.isFinite(n.updated)&&n.assets)news=n}
   catch(e){newsAt=now()-240;console.warn('news',e)}
 }
-const blank=()=>({open:{},done:[],n:0,right:0,even:0,money:START,saved:0,boost:0,fees:0,worst:0,day:'',dayStart:START,cool:{}});
-const team=()=>Object.fromEntries(Object.keys(BOTS).map(k=>[k,blank()]));
-let bot={on:false,b:team()},who=recall('who',BOTS,'team'),running=false,botPrice={},botMinute={},botBusy=false,botError=false,rounds={};
+const blank=()=>({open:{},done:[],n:0,right:0,even:0,money:START,saved:0,boost:0,fees:0,worst:0,day:'',dayStart:START,count:0,streak:0,cool:{}});
+let bot={on:false,x:blank()},running=false,botPrice={},botMinute={},botBusy=false,botError=false;
 try{
-  const o=JSON.parse(localStorage.getItem('bot4'));
-  for(const k in BOTS){const x=o?.b?.[k];if(!x||!Array.isArray(x.done)||!['n','right','even','money','fees','worst','dayStart'].every(q=>Number.isFinite(x[q])))continue;
-    bot.b[k]={...blank(),...x,open:x.open||{},cool:x.cool||{}};
-    for(const a in bot.b[k].open){const t=bot.b[k].open[a];if(!A[a]||!(t.stake>0)||(k==='kalshi'?!t.round:!PLANS[t.plan]))delete bot.b[k].open[a]}}
-  if(o?.from)bot.from=o.from;
-  if(o?.until>0)bot.until=o.until;if(o?.seen>0)botSeen=o.seen;if(o?.ended>0)bot.ended=o.ended;
-  running=bot.on=o?.on===true;
+  const o=JSON.parse(localStorage.getItem('bot5')),x=o?.x;
+  if(x&&Array.isArray(x.done)&&['n','right','even','money','saved','fees','worst','dayStart'].every(q=>Number.isFinite(x[q]))){
+    bot.x={...blank(),...x,open:x.open||{},cool:x.cool||{}};
+    for(const a in bot.x.open){const t=bot.x.open[a];if(!A[a]||!(t.stake>0)||!(t.entry>0)||!PLANS[t.plan]||Math.abs(t.side)!==1)delete bot.x.open[a]}
+    if(o.from)bot.from=o.from;
+    if(o.until>0)bot.until=o.until;if(o.seen>0)botSeen=o.seen;if(o.ended>0)bot.ended=o.ended;
+    running=bot.on=o.on===true;
+  }
 }catch{}
-const keep=()=>save('bot4',JSON.stringify(bot)),anyOpen=()=>Object.values(bot.b).some(x=>Object.keys(x.open).length);
+const keep=()=>save('bot5',JSON.stringify(bot)),anyOpen=()=>Object.keys(bot.x.open).length>0;
 const today=()=>new Date().toDateString();
-const stopped=x=>x.day===today()&&x.money+x.saved<=x.dayStart*(1-LIMIT)+1e-9;
-const worth=(t,p)=>t.round?t.stake*(p-t.entry)/t.entry:t.stake*Bot.gain(t.side,t.entry,p,0); // profit so far
+const dayGain=x=>x.day===today()?(x.money+x.saved)/x.dayStart-1:0;
+const stopped=x=>rules.has(87)&&dayGain(x)<=-LIMIT+1e-9?'Daily loss limit reached. Back tomorrow.':rules.has(88)&&dayGain(x)>=GOAL-1e-9?'Daily goal reached. Back tomorrow.':rules.has(89)&&x.day===today()&&x.count>=20?'20 trades today. Back tomorrow.':'';
+const worth=(t,p)=>t.stake*Bot.gain(t.side,t.entry,p,0); // profit so far
 const coins=n=>Math.abs(n)<1?(Math.abs(n)*100).toFixed(2)+'¢':usd(Math.abs(n)),cash=n=>(Math.abs(n)<5e-5?'':n<0?'−':'+')+coins(n),toneOf=n=>n>0?'sup':n<0?'sdown':'sflat';
-function shut(k,a,p,why){
-  const x=bot.b[k],t=x.open[a],gross=worth(t,p);
+function shut(a,p,why){
+  const x=bot.x,t=x.open[a],gross=worth(t,p),o=PLANS[t.plan];
   delete x.open[a];x.n++;if(why==='even')x.even++;else if(gross>1e-9)x.right++;
-  // Half of every win is put away; the other half goes back into trading, doubled onto the next trade.
-  if(gross>0){x.saved+=gross/2;x.money+=gross/2;x.boost=gross/2}else x.money+=gross;
-  x.worst=Math.min(x.worst,gross);
-  x.fees+=t.round?t.stake/t.entry*(Bot.kalshiFee(t.entry)+Bot.kalshiFee(p)):t.stake*FEE*(1+p/t.entry);
-  x.done.unshift({a,side:t.side,entry:t.entry,exit:p,gross,why,note:t.note,round:t.round,from:t.at,at:now()});x.done.length=Math.min(x.done.length,50);
-  if(why==='loss'||why==='lost')x.cool[a]=now()+(t.round?K.cool:PLANS[t.plan].cool);
-  if(why==='profit'||why==='even')delete botMinute[k+a]; // look for the next trade straight away
+  // Half of a win is put away and the other half goes onto the next trade, if those rules are on.
+  if(gross>0){const half=rules.has(90)?gross/2:0;x.saved+=half;x.money+=gross-half;x.boost=rules.has(91)?gross/2:0}else x.money+=gross;
+  x.worst=Math.min(x.worst,gross);x.fees+=t.stake*FEE*(1+p/t.entry);
+  x.done.unshift({a,side:t.side,entry:t.entry,exit:p,gross,why,note:t.note,from:t.at,at:now()});x.done.length=Math.min(x.done.length,50);
+  x.streak=why==='loss'?x.streak+1:gross>1e-9?0:x.streak;
+  if(why==='loss'){
+    if(rules.has(85))x.cool[a]=now()+o.cool;
+    if(rules.has(86)&&x.streak>=3){for(const k in A)x.cool[k]=now()+3*o.cool;x.streak=0}
+  }else if(why!=='stop'&&why!=='timer')delete botMinute[a]; // look for the next trade straight away
 }
 const timeUp=()=>bot.until&&now()>=bot.until;
-function enter(k,a,side,entry,more){
-  const x=bot.b[k];if(timeUp())return;
-  if(x.day!==today()){x.day=today();x.dayStart=x.money+x.saved}
-  if(!side||x.open[a]||now()<(x.cool[a]||0)||stopped(x)||x.money<.01)return;
+function enter(a,side,entry,note,size=1){
+  const x=bot.x;if(timeUp()||rules.has(84)&&bot.until&&bot.until-now()<300)return;
+  if(x.day!==today()){x.day=today();x.dayStart=x.money+x.saved;x.count=0}
+  const held=Object.keys(x.open);
+  if(!side||x.open[a]||now()<(x.cool[a]||0)||stopped(x)||x.money<.01||rules.has(83)&&held.length>1||rules.has(82)&&a!=='gold'&&held.some(k=>k!=='gold'))return;
   // No trade may use more than half of the bot's trading money, or more than what is free.
-  const used=Object.values(x.open).reduce((q,t)=>q+t.stake,0),stake=Math.min((k==='kalshi'?x.money*.1:x.money/3)+x.boost,x.money/2,x.money-used);
+  const used=Object.values(x.open).reduce((q,t)=>q+t.stake,0),stake=Math.min(x.money/3*size+x.boost,x.money/2,x.money-used);
   if(stake<.001)return;
-  x.boost=0;x.open[a]={side,entry,at:now(),stake,...more};
+  x.boost=0;x.count++;x.open[a]={side,entry,at:now(),stake,plan,note};
 }
 // Work out what happened to an open trade while the app was closed.
-async function catchUp(k,a){
+async function catchUp(a){
   // Only look at the time since the app last checked; earlier prices were already dealt with.
-  const open=bot.b[k].open,t=open[a],o=PLANS[t.plan],from=Math.max(t.at,botSeen),long=now()-from>4*3600,end=bot.until||1/0;let last=null;
+  const open=bot.x.open,t=open[a],from=Math.max(t.at,botSeen),long=now()-from>4*3600,end=bot.until||1/0;let last=null;
   for(const p of await coinbase(A[a],R[long?'7d':'15m'],roundStart())){
     if(p.t<from)continue;
     if(p.t>=end)break;
-    last=p.c;
     if(open[a]!==t)return;
-    const loss=t.entry*(1-t.side*(t.lock?0:o.sl)),win=t.entry*(1+t.side*o.tp),far=t.side>0?p.h:p.l;
-    if(t.side>0?p.l<=loss:p.h>=loss)return shut(k,a,loss,t.lock?'even':'loss');
-    if(t.side>0?p.h>=win:p.l<=win)return shut(k,a,win,'profit');
-    if(Bot.halfway(t,far,o))t.lock=1;
+    last=p.c;const w=Ideas.through(t,p,PLANS[t.plan],rules);if(w)return shut(a,...w);
   }
-  if(timeUp()&&open[a]===t&&last!==null)shut(k,a,last,'timer'); // the time ran out while the app was closed
+  if(timeUp()&&open[a]===t&&last!==null)shut(a,last,'timer'); // the time ran out while the app was closed
 }
 const middle=(d,at)=>{const c=d.filter(c=>c.t<at&&c.t>=at-300).at(-1);return c?(c.o+c.c)/2:null}; // like Kalshi, the minute before the round
-async function playRound(a,p,gone){
-  const st=roundStart(),x=bot.b.kalshi,t=x.open[a],min=Math.floor(now()/60);
-  if(t&&t.round!==st){ // that round is over: pay $1 per contract or nothing
-    if(now()<t.round+Q+65)return;
-    const d=await json('https://api.exchange.coinbase.com/products/'+A[a].cb+'/candles?granularity=60&start='+(t.round-300)+'&end='+(t.round+Q)),
-      c=d.map(x=>({t:x[0],o:x[3],c:x[4]})).sort((x,y)=>x.t-y.t),from=middle(c,t.round),end=middle(c,t.round+Q);
-    if(gone()||x.open[a]!==t)return;
-    if(from===null||end===null){if(now()-t.round>86400)delete x.open[a];return}
-    const won=(end>=from)===(t.side>0);return shut('kalshi',a,won?1:0,won?'won':'lost');
-  }
-  let v=rounds[a];
-  if(!v||v.min!==min){
-    if(now()%60<4&&v?.st===st);else{
-      const d=(await coinbase(A[a],R['15m'],st)).filter(c=>c.o>0&&c.c>0),q=d.filter(c=>c.t<min*60).slice(-45),m=q.slice(1).map((c,i)=>Math.log(c.c/q[i].c));
-      if(gone())return;
-      v=rounds[a]={st,min,beat:middle(d,st),vol:m.length>15?Math.sqrt(m.reduce((s,y)=>s+y*y,0)/m.length):0};
-    }
-  }
-  if(v.st!==st||v.beat===null||!v.vol)return;
-  const left=st+Q-now(),up=v.up=Bot.odds(p,v.beat,left,v.vol),side=Bot.kalshiSide(up),bid=s=>Math.max(0,(s>0?up:1-up)-K.spread/2);
-  const now1=x.open[a];
-  if(now1){now1.now=bid(now1.side);const w=Bot.kalshiVerdict(now1,now1.now,side);if(now1.now-now1.entry>=K.tp/2)now1.lock=1;if(w)shut('kalshi',a,now1.now,w)}
-  if(left>=K.last&&left<=Q-K.first)enter('kalshi',a,side,(side>0?up:1-up)+K.spread/2,{round:st,note:Math.round(100*(side>0?up:1-up))+'% chance at that moment'});
+function leader(d,p){ // who leads the 15-minute round: up, down or too close to say
+  const st=roundStart(),beat=middle(d,st),q=d.filter(c=>c.t<Math.floor(now()/60)*60).slice(-45),m=q.slice(1).map((c,i)=>Math.log(c.c/q[i].c)),left=st+Q-now();
+  if(beat===null||m.length<16||left<60)return 0;
+  const up=Bot.odds(p,beat,left,Math.sqrt(m.reduce((s,y)=>s+y*y,0)/m.length));return up>=.7?1:up<=.3?-1:0;
 }
 async function work(){
   if(!running||botBusy||document.hidden&&now()-botSeen<30)return; // slower in a background tab
-  botBusy=true;let ok=0;const o=PLANS[plan],away=now()-botSeen>60,mine=bot;
+  botBusy=true;let ok=0;const o=PLANS[plan],away=now()-botSeen>60,mine=bot,x=bot.x;
   const gone=()=>!running||bot!==mine||PLANS[plan]!==o;
   await getNews();
-  await Promise.all(Object.keys(A).map(async a=>{
+  for(const a of Object.keys(A)){ // Bitcoin first, because Ethereum can follow it
     try{
-      const q=await quote(A[a]);if(gone())return;
+      if(gone())break;
+      const q=await quote(A[a]);if(gone())break;
       const p=botPrice[a]=q.p;(bot.from??={})[a]??=p;const slot=Math.floor(now()/o.every);ok++;
-      for(const k of ['team','price','chart','news']){
-        if(away&&bot.b[k].open[a]){await catchUp(k,a);if(gone())return}
-        const t=bot.b[k].open[a];if(!t)continue;
-        const v=Bot.verdict(t,p,PLANS[t.plan])||(now()-t.at>PLANS[t.plan].hold?'time':'');if(Bot.halfway(t,p,PLANS[t.plan]))t.lock=1;if(v)shut(k,a,p,v);else if(timeUp())shut(k,a,p,'timer');
-      }
-      if(timeUp()){const t=bot.b.kalshi.open[a];if(t&&t.round===roundStart())shut('kalshi',a,at(t,a),'timer');else if(t)await playRound(a,p,gone);return}
-      // If the signal now points the other way, close the trade and open the opposite one.
-      const act=(k,side,note)=>{const t=bot.b[k].open[a];if(t&&side===-t.side)shut(k,a,p,'turn');if(!quiet[a])enter(k,a,side,p,{plan,note})};
-      const n=newsOf(a);if(n&&botMinute['news'+a]!==slot){botMinute['news'+a]=slot;act('news',Math.sign(n.side)||0,n.good+' good and '+n.bad+' bad headlines')}
-      if(ROUNDS.includes(a)){await playRound(a,p,gone);if(gone())return}
-      // Decide once per candle, or right after taking profit, using only finished candles.
-      const due=['price','chart','team'].filter(k=>botMinute[k+a]!==slot);
-      if(!due.length||now()%60<4)return;
+      if(away&&x.open[a]){await catchUp(a);if(gone())break}
+      let t=x.open[a];
+      if(t){const u=PLANS[t.plan],v=Ideas.leave(t,p,u,rules)||(rules.has(99)&&now()-t.at>u.hold?'time':'');if(v)shut(a,p,v);else if(timeUp())shut(a,p,'timer')}
+      // Decide once per candle, or right after a trade closes, using only finished candles.
+      if(timeUp()||botMinute[a]===slot||now()%60<4)continue;
       const raw=(await coinbase(A[a],R[o.view],roundStart())).filter(p=>p.o>0&&p.c>0),d=group(raw,o.every).filter(c=>c.t<slot*o.every);
-      if(gone())return;
-      // Quiet market: the last finished hour traded less than half the usual amount.
-      const g=R[o.view].cb,end=slot*o.every,vol=(f,z)=>raw.filter(c=>c.t>=f&&c.t<z).reduce((q,c)=>q+(c.v||0),0),usual=vol(raw[0].t,end)/((end-raw[0].t)/HOUR);
-      quiet[a]=usual>0&&vol(end-HOUR,end)<usual/2;
-      const look=Bot.signals(d,o.rule),lines=Bot.signals(d,'chart').at(-1),recent=look.slice(plan==='quick'?-30:-12).filter(Boolean).at(-1)||0;
-      const v=votes[a]={price:recent,chart:lines,news:Math.sign(newsOf(a)?.side)||0},sum=v.price+v.chart+v.news,agree=Math.abs(sum)>1||sum&&Object.values(v).filter(x=>x===Math.sign(sum)).length>1?Math.sign(sum):0;
-      for(const k of due){botMinute[k+a]=slot;const side=k==='team'?agree:k==='chart'?lines:look.at(-1);act(k,side,k==='team'?Object.keys(v).filter(x=>v[x]===side).join(' and ')+' agreed':k==='chart'?'chart lines all pointed '+(side>0?'up':'down'):plan==='quick'?(side>0?'fast drop':'fast spike'):(side>0?'broke above':'broke below')+' its range')}
+      if(gone())break;
+      if(d.length<130)continue;
+      const T=Ideas.tools(d),n=Math.sign(newsOf(a)?.side)||0,extra={[Ideas.NEWS]:n,[Ideas.ROUND]:plan==='quick'&&a!=='gold'?leader(raw,p):0,[Ideas.LEAD]:a==='eth'?views.btc?.lean||0:0},
+        W=Ideas.votes(T,rules,extra),i=d.length-1,w=W[i],z=Ideas.decide(T,W,i,rules,NEED),lean=z.side||z.lean||0;
+      if(z.side&&rules.has(81)&&n===-z.side){z.side=0;z.why='Skip when the news disagrees'}
+      botMinute[a]=slot;
+      views[a]={up:w.up,dn:w.dn,lean,why:z.why,by:Object.fromEntries(Ideas.V.map((_,k)=>[k+1,k<59?T['v'+(k+1)]?.[i]:extra[k+1]]))};
+      t=x.open[a];
+      if(t&&lean===-t.side&&(rules.has(96)||rules.has(97)&&worth(t,p)>0)){shut(a,p,'turn');botMinute[a]=slot}
+      const atr=T.atr(),wild=atr[i]>1.5*atr.slice(-100).reduce((q,v)=>q+v,0)/Math.min(100,atr.length);
+      enter(a,z.side,p,w.up+' rules said up, '+w.dn+' said down',(rules.has(92)&&x.streak>0?.5:1)*(rules.has(93)&&wild?.5:1)*(rules.has(94)&&Math.abs(w.share)>=.5?1.4:1));
     }catch(e){console.warn('bot',a,e)}
-  }));
+  }
   if(ok)botSeen=bot.seen=now();botError=!ok;botBusy=false;
   if(bot===mine&&running&&timeUp()&&!anyOpen()){running=bot.on=false;bot.ended=bot.until;bot.until=0;awake()}
   if(bot===mine)keep();showBot();
 }
-const at=(t,a)=>t.round?t.now??t.entry:botPrice[a]??t.entry;
+const at=(t,a)=>botPrice[a]??t.entry;
 const total=x=>{let g=x.money+x.saved-START;for(const a in x.open)g+=worth(x.open[a],at(x.open[a],a));return g};
-const TITLE={team:'Team bot',price:'Price bot',chart:'Chart bot',news:'News bot',kalshi:'Kalshi bot'};
-const unused=x=>!x.n&&!Object.keys(x.open).length;
 function countdown(){
   const c=$('countdown'),l=Math.max(0,Math.ceil((bot.until||0)-now())),z=n=>String(n).padStart(2,'0');
   c.hidden=!(running||bot.ended);
@@ -652,54 +617,99 @@ function countdown(){
 setInterval(countdown,1000);
 function showBot(){
   countdown();press('t',lasts);$('ownbox').hidden=lasts!=='own';
-  const all=Object.values(bot.b),me=bot.b[who],n=all.reduce((q,x)=>q+x.n,0),right=all.reduce((q,x)=>q+x.right,0),g=all.reduce((q,x)=>q+total(x),0),none=all.every(unused);
-  $('plan').textContent=PLANS[plan].say;press('p',plan);press('k',who);$('about').textContent=BOTS[who].say();
-  for(const b of document.querySelectorAll('#bots button')){const x=bot.b[b.dataset.k],s=document.createElement('small');s.textContent=coins(START+total(x));b.textContent=TITLE[b.dataset.k];b.append(s)}
+  const x=bot.x,g=total(x),none=!x.n&&!anyOpen();
+  $('plan').textContent=PLANS[plan].say;press('p',plan);
   $('gross').textContent=none?'0¢':cash(g);$('gross').className=none?'sflat':toneOf(g);
-  $('hits').textContent=n?right+' of '+n+' ('+Math.round(100*right/n)+'%)':'–';
-  $('run').textContent=running?'STOP: close all trades now':'Run bots';$('run').setAttribute('aria-pressed',running);
-  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. Keep this app open: they only start new trades while it is open. When you come back, they work out what happened to open trades.'):anyOpen()?'Paused with trades still open. Tap Run bots to carry on.':'Stopped.')+' Profit does not include trading fees; the table shows it with them.';
+  $('hits').textContent=x.n?x.right+' of '+x.n+' ('+Math.round(100*x.right/x.n)+'%)':'–';
+  $('run').textContent=running?'STOP: close all trades now':'Run bot';$('run').setAttribute('aria-pressed',running);
+  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. Keep this app open: it only starts new trades while it is open. When you come back, it works out what happened to open trades.'):anyOpen()?'Paused with trades still open. Tap Run bot to carry on.':'Stopped.')+' Profit does not include trading fees; the table shows it with them.';
   const cell=(tag,x)=>{const c=document.createElement(tag);c.textContent=x;return c},tr=(...c)=>{const l=document.createElement('tr');l.append(...c);return l},tb=document.createElement('table');
-  tb.append(tr(...['Bot','Money','With fees','Wins','Worst'].map(x=>cell('th',x))),...Object.keys(BOTS).map(k=>{const x=bot.b[k],m=START+total(x);return tr(cell('th',TITLE[k].replace(' bot','')),cell('td',coins(m)),cell('td',coins(Math.max(0,m-x.fees))),cell('td',x.n?Math.round(100*x.right/x.n)+'%':'–'),cell('td',x.worst<0?cash(x.worst):'–'))}));
+  tb.append(tr(...['','Money','With fees','Worst trade'].map(x=>cell('th',x))),tr(cell('th','My bot'),cell('td',coins(START+g)),cell('td',coins(Math.max(0,START+g-x.fees))),cell('td',x.worst<0?cash(x.worst):'–')));
   const held=Object.keys(A).filter(a=>bot.from?.[a]&&botPrice[a]);
-  if(held.length===3)tb.append(tr(cell('th','Just holding'),cell('td',coins(START*held.reduce((q,a)=>q+botPrice[a]/bot.from[a],0)/3)),cell('td','–'),cell('td','–'),cell('td','–')));
+  if(held.length===3)tb.append(tr(cell('th','Just holding'),cell('td',coins(START*held.reduce((q,a)=>q+botPrice[a]/bot.from[a],0)/3)),cell('td','–'),cell('td','–')));
   $('score').replaceChildren(tb);
-  $('saved').textContent='Put away from wins so far: '+coins(all.reduce((q,x)=>q+x.saved,0))+'. "Just holding" is 50¢ split across the three and left alone since the bots started.';
+  $('saved').textContent='Put away from wins so far: '+coins(x.saved)+'. "Just holding" is 50¢ split across the three and left alone since the bot started.';
   const row=(l,small,v,cls,sub)=>{const li=document.createElement('li'),x=document.createElement('div'),y=document.createElement('div'),s=document.createElement('small'),b=document.createElement('strong');x.textContent=l;s.textContent=small;x.append(s);b.textContent=v;b.className=cls;y.append(b);if(sub){const z=document.createElement('small');z.textContent=sub;y.append(z)}li.append(x,y);return li};
   const word=s=>s>0?'Buy (up)':'Sell (down)';
-  $('open').replaceChildren(...Object.keys(A).map(a=>{const t=me.open[a];
-    if(!t)return row(A[a].name,!running?'No trade':quiet[a]&&who!=='kalshi'?'Market is quiet, waiting…':stopped(me)?'Daily loss limit reached. Back tomorrow.':me.money<.01?'Out of money. Tap Start over.':now()<(me.cool[a]||0)?'Resting after a loss until '+time(me.cool[a],{hour:'numeric',minute:'2-digit'}):BOTS[who].wait(a),botPrice[a]&&running?usd(botPrice[a]):'–','sflat');
-    const p=at(t,a),v=worth(t,p),c=n=>Math.round(n*100)+'¢';
-    return row(A[a].name+' · '+word(t.side),(t.round?'In at '+c(t.entry)+', now '+c(p)+' · target '+c(Math.min(1,t.entry+K.tp)):'In at '+usd(t.entry)+', now '+usd(p)+' · target '+usd(t.entry*(1+t.side*PLANS[t.plan].tp)))+(t.lock?' · break-even protected':''),cash(v),toneOf(v))}));
-  const why={profit:'took profit',loss:'cut the loss',time:'time ran out',stop:'you stopped it',timer:'time was up',turn:'price turned',even:'broke even',won:'won the round',lost:'lost the round'};
-  $('done').replaceChildren(...(me.done.length?me.done.slice(0,20).map(d=>row((A[d.a]?.name??d.a)+' · '+word(d.side)+' · '+(why[d.why]??''),(d.round?Math.round(d.entry*100)+'¢ → '+Math.round(d.exit*100)+'¢':usd(d.entry)+' → '+usd(d.exit))+' · '+time(d.at,{hour:'numeric',minute:'2-digit'})+(d.note?' · Why: '+d.note:''),cash(d.gross),toneOf(d.gross))):[row('None yet','The bot can take a while to find a trade.','','')]));
-  $('newsbox').hidden=who!=='news';
+  $('open').replaceChildren(...Object.keys(A).map(a=>{const t=x.open[a],v=views[a];
+    if(!t)return row(A[a].name,!running?'No trade':stopped(x)||(x.money<.01?'Out of money. Tap Start over.':now()<(x.cool[a]||0)?'Resting after a loss until '+time(x.cool[a],{hour:'numeric',minute:'2-digit'}):!v?'Checking the rules…':'Votes: '+v.up+' up, '+v.dn+' down. '+(v.why?'Waiting: '+v.why.toLowerCase():v.lean?'Ready for the next trade':'Too close, waiting')),botPrice[a]&&running?usd(botPrice[a]):'–','sflat');
+    const p=at(t,a),w=worth(t,p);
+    return row(A[a].name+' · '+word(t.side),'In at '+usd(t.entry)+', now '+usd(p)+' · target '+usd(t.entry*(1+t.side*PLANS[t.plan].tp)),cash(w),toneOf(w))}));
+  const why={profit:'took profit',loss:'cut the loss',time:'time ran out',stop:'you stopped it',timer:'time was up',turn:'votes turned',even:'broke even',trail:'kept part of the gain'};
+  $('done').replaceChildren(...(x.done.length?x.done.slice(0,20).map(d=>row((A[d.a]?.name??d.a)+' · '+word(d.side)+' · '+(why[d.why]??''),usd(d.entry)+' → '+usd(d.exit)+' · '+time(d.at,{hour:'numeric',minute:'2-digit'})+(d.note?' · '+d.note:''),cash(d.gross),toneOf(d.gross))):[row('None yet','The bot can take a while to find a trade.','','')]));
   const w={1:'Good for the price','-1':'Bad for the price',0:'Mixed'},got=Object.keys(A).filter(newsOf);
-  $('newsnote').textContent=got.length?got.map(a=>A[a].name+': '+newsOf(a).good+' good, '+newsOf(a).bad+' bad. '+w[Math.sign(newsOf(a).side)||0]+'.').join(' ')+' Updated '+time(news.updated,{hour:'numeric',minute:'2-digit'})+'. It judges headlines by their words, so it can get some wrong.':'No fresh news yet.';
+  $('newsnote').textContent=got.length?got.map(a=>A[a].name+': '+newsOf(a).good+' good, '+newsOf(a).bad+' bad. '+w[Math.sign(newsOf(a).side)||0]+'.').join(' ')+' Updated '+time(news.updated,{hour:'numeric',minute:'2-digit'})+'. It judges headlines by their words, so it can get some wrong.':'No fresh news yet. News loads while the bot runs.';
   $('heads').replaceChildren(...got.flatMap(a=>newsOf(a).top.filter(h=>h.score).slice(0,3).map(h=>{const li=row('',A[a].name+' · '+h.from,h.score>0?'Good':'Bad',h.score>0?'sup':'sdown'),l=document.createElement('a');l.textContent=h.title;if(/^https:\/\//.test(h.url))l.href=h.url;l.target='_blank';l.rel='noopener noreferrer';li.firstChild.prepend(l);return li})));
+  showRules();
 }
+let ruleRows=null;
+const NOTEST=new Set([60,61,62,81,82,83,84,86,87,88,89,90,91,92,93,94,100]);
+function showRules(){
+  $('ruleon').textContent=rules.size;if(!$('rulebox').open)return;
+  if(!ruleRows){ruleRows=[];
+    for(const [kind,title] of [['vote','Votes: up or down?'],['skip','When not to trade'],['money','Money and exits']]){
+      const h=document.createElement('h3'),u=document.createElement('ul');h.textContent=title;
+      for(const r of Ideas.LIST.filter(r=>r.kind===kind)){const li=document.createElement('li'),d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');d.textContent=r.n+'. '+r.name;d.append(s);b.dataset.n=r.n;b.setAttribute('aria-label',r.name);li.append(d,b);u.append(li);ruleRows.push([r,s,b])}
+      $('rules').append(h,u)}}
+  const arrow=v=>v>0?'↑':v<0?'↓':'–';
+  for(const [r,s,b] of ruleRows){const y=rules.has(r.n),v=Object.keys(A).map(a=>views[a]);b.textContent=y?'On':'Off';b.setAttribute('aria-pressed',y);
+    s.textContent=[NOTEST.has(r.n)?'not tested':'',r.kind==='vote'&&y&&v.every(Boolean)?'Bitcoin '+arrow(v[0].by[r.n])+'  Ethereum '+arrow(v[1].by[r.n])+'  Gold '+arrow(v[2].by[r.n]):''].filter(Boolean).join(' · ')}
+}
+const setRules=()=>{save('rules',JSON.stringify([...rules]));botMinute={};showBot();work()};
+$('rulebox').ontoggle=showRules;
+$('rules').onclick=e=>{const n=+e.target.dataset.n;if(n){rules.has(n)?rules.delete(n):rules.add(n);setRules()}};
+$('tested').onclick=()=>{rules=new Set(Ideas.TESTED);setRules()};
 $('run').onclick=()=>{
-  if(running){running=bot.on=false;bot.until=0;for(const k in BOTS)for(const a in bot.b[k].open)shut(k,a,at(bot.b[k].open[a],a),'stop');keep()}
-  else{const m=lasts==='own'?own:+lasts;bot.until=m?now()+m*60:0;bot.ended=0;running=bot.on=true;botSeen=now();botMinute={};votes={};quiet={};keep();work()}
+  if(running){running=bot.on=false;bot.until=0;for(const a in bot.x.open)shut(a,at(bot.x.open[a],a),'stop');keep()}
+  else{const m=lasts==='own'?own:+lasts;bot.until=m?now()+m*60:0;bot.ended=0;running=bot.on=true;if(!anyOpen())botSeen=now();botMinute={};views={};keep();work()}
   showBot();awake();
 };
 $('times').onclick=e=>{const v=e.target.dataset.t;if(v){lasts=v;save('lasts',v);if(running){const m=v==='own'?own:+v;bot.until=m?now()+m*60:0;keep()}showBot();if(v==='own')$('own').focus()}};
 $('own').value=own;
 $('own').onchange=()=>{own=Math.min(1440,Math.max(1,Math.round(+$('own').value)||60));$('own').value=own;save('own',own);if(running&&lasts==='own'){bot.until=now()+own*60;keep()}showBot()};
-$('plans').onclick=e=>{const v=e.target.dataset.p;if(v&&v!==plan){plan=v;save('plan',v);botMinute={};showBot();work()}};
-$('bots').onclick=e=>{const v=e.target.closest('button')?.dataset.k;if(v){who=v;save('who',v);showBot();if(v==='news')getNews().then(showBot)}};
+$('plans').onclick=e=>{const v=e.target.dataset.p;if(v&&v!==plan){plan=v;save('plan',v);botMinute={};views={};showBot();work()}};
 let sure=0;
 $('wipe').onclick=()=>{
   if(Date.now()-sure>4000){sure=Date.now();$('wipe').textContent='Tap again to erase the results';setTimeout(()=>$('wipe').textContent='Start over',4000);return}
-  sure=0;running=false;bot={on:false,b:team()};botSeen=0;keep();$('wipe').textContent='Start over';showBot();
+  sure=0;running=false;bot={on:false,x:blank()};botSeen=0;keep();$('wipe').textContent='Start over';showBot();
 };
-showBot();
+showBot();getNews().then(showBot);
+// ---- Copy everything to another device through a link. Nothing is stored online.
+{
+  const KEYS=['bot5','rules','picks','plan','lasts','own'],b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+    squeeze=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
+  let coming=null;
+  async function pack(){
+    const o={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!==null)o[k]=v}
+    const c=JSON.parse(JSON.stringify(bot));c.on=false;c.until=0;c.x.done.length=Math.min(c.x.done.length,20);o.bot5=JSON.stringify(c); // arrives paused
+    return location.href.split('#')[0].split('?')[0]+'#copy='+b64(await squeeze(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw')));
+  }
+  async function read(text){
+    const m=/#copy=([\w-]{10,60000})/.exec(text);if(!m)return null;
+    const b=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),o=JSON.parse(new TextDecoder().decode(await squeeze(b,new DecompressionStream('deflate-raw'))));
+    return o&&typeof JSON.parse(o.bot5).x==='object'&&KEYS.every(k=>o[k]===undefined||typeof o[k]==='string')?o:null;
+  }
+  async function offer(text){
+    try{coming=await read(text)}catch{coming=null}
+    $('incoming').hidden=!coming;$('gave').textContent=coming?'':'That link does not work. Copy it again on the other device.';if(coming)$('takeyes').focus();
+  }
+  $('give').onclick=async()=>{
+    try{const url=await pack();
+      if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'My price bot',url});else await navigator.clipboard.writeText(url);
+      $('gave').textContent='Done. Send the link only to yourself, then open it on your other device.'+(running?' Stop the bot here before you run it there.':'')}
+    catch(e){if(e.name!=='AbortError')$('gave').textContent='Could not copy the link. Please try again.'}};
+  $('take').oninput=()=>{const v=$('take').value;if(v.trim()){$('take').value='';offer(v)}};
+  $('takeno').onclick=()=>{coming=null;$('incoming').hidden=true};
+  $('takeyes').onclick=()=>{running=false;botBusy=true;for(const k of KEYS){if(coming[k]!==undefined)save(k,coming[k]);else try{localStorage.removeItem(k)}catch{}}location.reload()};
+  const check=()=>{if(location.hash.startsWith('#copy=')){offer(location.hash);history.replaceState(null,'',location.pathname+location.search)}};
+  check();addEventListener('hashchange',check);
+}
 // ---- Sports picks ----
 {
-  const SIDES={prices:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},VW={one:1,pack:1},PY={any:.97,big:.6,risk:.4},BET=.5;
+  const SIDES={prices:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},VW={one:1,pack:1},PY={any:.97,big:.6,risk:.4},BET=.5,AM={1:1,5:1,10:1,20:1,50:1};
   // [name, teams, highest price per team, how often it won and result per $1 after fees on 37-43 past days, highest price of the one extra risky team]
-  const PACKS=[['1 safe + 1 risky',1,.97,30,-6,.4],['2 safe + 1 risky',2,.97,22,-17,.4],['3 safe + 1 risky',3,.97,22,1,.4],['Safer pair',2,.97,60,-7],['Safer three',3,.97,47,-3],['Four teams',4,.97,27,-30],['Five teams',5,.97,18,-44],['Risky pair',2,.6,28,-20],['Risky three',3,.6,16,-19]];
-  let side=recall('side',SIDES,'prices'),day=recall('sday',DAYS,'0'),lg=recall('sleague',LG,'all'),count=recall('scount',CT,'5'),shape=recall('sview',VW,'one'),pay=recall('spay',PY,'big'),opened={},data=null,got=0,failed=false,picks=[];
+  const PACKS=[['1 safe + 1 risky',1,.97,30,-6,.4],['2 safe + 1 risky',2,.97,22,-17,.4],['3 safe + 1 risky',3,.97,22,1,.4],['Safer pair',2,.97,60,-7],['Safer three',3,.97,47,-3],['Four teams',4,.97,27,-30],['Five teams',5,.97,18,-44],['Six teams',6,.97,13,-50],['Risky pair',2,.6,28,-20],['Risky three',3,.6,16,-19]];
+  let put=recall('sput',AM,'10'),side=recall('side',SIDES,'prices'),day=recall('sday',DAYS,'0'),lg=recall('sleague',LG,'all'),count=recall('scount',CT,'5'),shape=recall('sview',VW,'one'),pay=recall('spay',PY,'big'),opened={},data=null,got=0,failed=false,picks=[];
   try{const o=JSON.parse(localStorage.getItem('picks'));if(Array.isArray(o))picks=o.filter(p=>p&&typeof p.id==='string'&&typeof p.team==='string'&&p.price>0&&p.price<1)}catch{}
   const pc=v=>Math.round(v*100)+'%',date=t=>new Date(t*1000).toDateString(),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
   // Combine the three stats bots with Kalshi's price, half and half.
@@ -711,7 +721,9 @@ showBot();
   // Opens this game on Kalshi with the team already chosen. Nothing is bought until the person confirms there.
   const link=x=>{const k=x.g.kalshi;return !k?.event?null:'https://kalshi.com/markets/'+k.series.toLowerCase()+'/'+slug(x.g.away.name+' vs '+x.g.home.name)+'/'+k.event.toLowerCase()+'?op_market_ticker='+encodeURIComponent(x.s==='home'?k.tickHome:k.tickAway)+'&op_side=buy&op_order_side=yes&op_order_type=dollars'};
   const out=(href,text,c)=>{const a=el('a',text,c);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
-  const pays=a=>'$1 pays about '+usd(1/a)+' if it wins';
+  // What you get back if it wins, after Kalshi's usual fee is taken out of the money put in.
+  const back=(m,a)=>m/(a+Bot.kalshiFee(a)),pays=a=>'$'+put+' pays about '+usd(back(+put,a))+' if it wins';
+  const past=(x,c)=>{const t=x.team;if(t.last5===undefined)return;const d=el('p','Past games: last 5 '+(t.last5||'none')+(t.last5?' (newest last)':'')+' · '+(x.s==='home'?'home ':'away ')+t.place+(t.met?' · against '+x.other.name+' '+t.met:'')+' · '+(t.margin>0?'wins by '+t.margin+' on average':t.margin<0?'loses by '+-t.margin+' on average':'even on average')+' over the last 10'+(t.rest===null?'':t.rest===0?' · played yesterday':' · '+t.rest+(t.rest===1?' day':' days')+' of rest')+'.');d.style.cssText='font-size:14px;margin:4px 0';c.append(d)};
   const toggle=(b,p,on,text)=>{b.textContent=on?'In my picks. Tap to remove':text;b.setAttribute('aria-pressed',on);b.onclick=()=>{picks=on?picks.filter(q=>q.id!==p.id):[...picks,p].slice(-60);save('picks',JSON.stringify(picks));draw()}};
   const outcome=p=>{ // home/away/tie for one team; for a package, whether every team won
     if(!p.legs)return data?.results?.[p.id];
@@ -723,7 +735,7 @@ showBot();
     draw();
   }
   function draw(){
-    document.body.dataset.page=side;press('side',side);press('d',day);press('l',lg);press('c',count);press('v',shape);press('y',pay);$('pays').hidden=$('counts').hidden=shape==='pack';
+    document.body.dataset.page=side;press('side',side);press('d',day);press('l',lg);press('c',count);press('v',shape);press('y',pay);press('m2',put);$('pays').hidden=$('counts').hidden=shape==='pack';
     if(side!=='sports')return;
     const late=data&&now()-data.updated>12*3600,want=new Date();if(day==='1')want.setDate(want.getDate()+1);
     const pool=!data||late?[]:data.games.filter(g=>g.at>now()&&(lg==='all'||g.league===lg)&&(day==='all'||date(g.at)===want.toDateString())),
@@ -731,7 +743,7 @@ showBot();
     const packs=PACKS.map(([name,n,max,won,res,risky])=>{
       const legs=sides(max).filter(x=>x.ask).slice(0,n);
       if(risky){const x=sides(risky).find(x=>!legs.some(l=>l.g.id===x.g.id));if(x)legs.push({...x,risky:true})}
-      return {name,n:n+(risky?1:0),won,res,legs}}).filter(p=>p.legs.length===p.n);
+      return {name,n:n+(risky?1:0),won,res,legs}}).filter(p=>p.legs.length===p.n).map(p=>({...p,price:p.legs.reduce((q,x)=>q*x.ask,1),chance:p.legs.reduce((q,x)=>q*x.chance,1)})).sort((a,b)=>b.chance-a.chance);
     $('sportsnote').textContent=(!data?(failed?'Cannot load games. Retrying…':'Loading games…'):late?'The game list is out of date. Please check back later.':
       shape==='pack'?(packs.length?'Every team in a package must win, or it pays nothing.':'Not enough games left for a package. Try another day or league.'):
       list.length?'Showing '+show.length+' of '+list.length+' games. '+{any:'Most likely winners first.',big:'Teams that cost 60¢ or less, likeliest first. In past games the top 3 a day won 49%.',risk:'Teams that cost 40¢ or less, likeliest first. In past games the top 3 a day won 33%.'}[pay]:'No games left here. Try another day or league.')+(data?' Updated '+time(data.updated,{hour:'numeric',minute:'2-digit'})+'.':'');
@@ -739,21 +751,24 @@ showBot();
       const c=el('div',undefined,'card'),h=el('h2'),v=el('div',undefined,'votes'),b=el('button'),go=link(x);
       h.append(el('span',x.team.name+' to win'),el('b',pc(x.chance)));
       c.append(h,el('small',data.leagues[x.g.league].name+' · '+(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})),el('small','Records: '+(x.team.record||'–')+' against '+(x.other.record||'–')));
-      if(x.ask)c.append(el('p',pays(x.ask)+' (costs '+Math.round(x.ask*100)+'¢ to win $1)','pays'));
+      past(x,c);if(x.ask)c.append(el('p',pays(x.ask)+' (costs '+Math.round(x.ask*100)+'¢ to win $1)','pays'));
       for(const [n,p] of x.votes){const d=el('div',n);d.append(el('b',p===null?'–':pc(p),p===null?'':p>=.5?'sup':'sdown'));v.append(d)}
       const mine=picks.find(p=>p.id===x.g.id),on=mine?.side===x.s;
       if(x.ask)toggle(b,{id:x.g.id,team:x.team.name,other:x.other.name,side:x.s,at:x.g.at,price:x.ask,chance:x.chance},on,mine?'You picked the other team':'Add to my picks');else b.textContent='No Kalshi price yet';
       b.disabled=!x.ask||!!mine&&!on;c.append(v);if(go)c.append(out(go,'Open on Kalshi','go'));c.append(b);return c};
     const pack=p=>{
-      const price=p.legs.reduce((q,x)=>q*x.ask,1),chance=p.legs.reduce((q,x)=>q*x.chance,1),id='pack:'+p.legs.map(x=>x.g.id+x.s).join('+'),links=p.legs.map(link),
+      const {price,chance}=p,id='pack:'+p.legs.map(x=>x.g.id+x.s).join('+'),links=p.legs.map(link),
         c=el('div',undefined,'card'),h=el('h2'),u=el('ul',undefined,'legs'),b=el('button');
       h.append(el('span',p.name),el('b',pc(chance)));c.append(h,el('small','Chance that all '+p.n+' win'),el('p',pays(price),'pays'));
-      p.legs.forEach((x,i)=>{const li=el('li'),d=el('div',x.team.name+(x.risky?' (the risky one)':'')),z=el('div');d.append(el('small',(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})));z.append(el('span',pc(x.chance)+' · '+Math.round(x.ask*100)+'¢'));li.append(d,z);u.append(li)});c.append(u);
+      p.legs.forEach((x,i)=>{const li=el('li'),d=el('div',x.team.name+(x.risky?' (the risky one)':'')),z=el('div');d.append(el('small',(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})));z.append(el('span',pc(x.chance)+' · '+Math.round(x.ask*100)+'¢'));li.append(d,z);u.append(li)});c.append(u);if(p.legs.some(x=>x.team.last5!==undefined)){const q=el('details'),b=opened['p'+id];q.open=!!b;q.ontoggle=()=>{opened['p'+id]=q.open};q.append(el('summary','How these teams did before'));for(const x of p.legs){q.append(el('b',x.team.name));past(x,q)}c.append(q)}
       if(links.every(Boolean)){const n=(opened[id]||0)%p.n,a=out(links[n],'Open on Kalshi: team '+(n+1)+' of '+p.n+', '+p.legs[n].team.name,'go');a.onclick=()=>{setTimeout(()=>{opened[id]=n+1;draw()},300)};c.append(a)}
       toggle(b,{id,team:p.name+': '+p.legs.map(x=>x.team.name).join(', '),other:'',side:'all',legs:p.legs.map(x=>({id:x.g.id,side:x.s,chance:x.chance})),at:Math.max(...p.legs.map(x=>x.g.at)),price,chance},picks.some(q=>q.id===id),'Add package to my picks');
       c.append(b,el('small','Past days: packages like this won '+p.won+'% and '+(p.res<0?'lost':'made')+' about '+Math.abs(p.res)+'¢ per $1 after fees. That is only about 40 days, so luck plays a big part.'));return c};
     $('cards').replaceChildren(...(shape==='pack'?packs.map(pack):show.map(single)));
-    $('how').hidden=shape!=='pack';
+    $('how').hidden=shape!=='pack';$('glance').hidden=shape!=='pack'||!packs.length;
+    if(packs.length){const t=el('table'),row=(...c)=>{const l=el('tr');l.append(...c);t.append(l)};
+      row(...['Package','Chance to win','$'+put+' pays','Won in the past'].map(x=>el('th',x)));for(const p of packs)row(el('th',p.name),el('td',pc(p.chance)),el('td',usd(back(+put,p.price))),el('td',p.won+'%'));
+      const w=el('div');w.style.overflowX='auto';w.append(t);$('glance').replaceChildren(el('h2',packs.length+' packages, likeliest first'),w,el('small','If any team loses, you lose the $'+put+'. Payouts are estimates after fees.'))}
     // My picks: pretend 50 cents on each
     let won=0,done=0,sum=0,open=0;const need={}; // each waiting team counts once, even if it is in two packages
     const rows=picks.slice().sort((a,b)=>b.at-a.at).map(p=>{
@@ -771,7 +786,7 @@ showBot();
       $('sportsrecord').replaceChildren(el('p','Each past game was predicted using only the games before it.'),t)}
   }
   const on=(id,k,set)=>$(id).onclick=e=>{const v=e.target.dataset[k];if(v){set(v);draw();if(side==='sports')get()}};
-  on('sides','side',v=>{side=v;save('side',v);scrollTo(0,0)});on('days','d',v=>{day=v;save('sday',v)});on('sportsleagues','l',v=>{lg=v;save('sleague',v)});on('views','v',v=>{shape=v;save('sview',v)});on('pays','y',v=>{pay=v;save('spay',v)});on('counts','c',v=>{count=v;save('scount',v)});
+  on('sides','side',v=>{side=v;save('side',v);scrollTo(0,0)});on('days','d',v=>{day=v;save('sday',v)});on('sportsleagues','l',v=>{lg=v;save('sleague',v)});on('views','v',v=>{shape=v;save('sview',v)});on('pays','y',v=>{pay=v;save('spay',v)});on('counts','c',v=>{count=v;save('scount',v)});on('amounts','m2',v=>{put=v;save('sput',v)});
   draw();if(side==='sports')get();
   setInterval(()=>{if(side==='sports'&&!document.hidden){get();draw()}},30000);
 }

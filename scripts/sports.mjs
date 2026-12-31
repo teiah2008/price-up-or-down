@@ -68,13 +68,22 @@ export function prices(markets){
     return null;
   };
 }
+// What a team did in its past games before a given time.
+export function past(all,g,id,rival){
+  const mine=all.filter(x=>x.season===g.season&&x.at<g.at&&x.done&&x.home.score!==x.away.score&&(x.home.id===id||x.away.id===id)),
+    won=x=>(x.home.id===id)===(x.home.score>x.away.score),place=g.home.id===id?'home':'away',there=mine.filter(x=>x[place].id===id),met=mine.filter(x=>x.home.id===rival||x.away.id===rival);
+  let run=0;for(const x of mine.slice().reverse()){const w=won(x)?1:-1;if(run&&Math.sign(run)!==w)break;run+=w}
+  const margin=x=>(x.home.id===id?1:-1)*(x.home.score-x.away.score),ten=mine.slice(-10);
+  return {last5:mine.slice(-5).map(x=>won(x)?'W':'L').join(''),run,place:there.filter(won).length+'-'+there.filter(x=>!won(x)).length,
+    met:met.length?met.filter(won).length+'-'+met.filter(x=>!won(x)).length:'',rest:mine.length?Math.max(0,Math.round((g.at-mine.at(-1).at)/86400)-1):null,margin:ten.length?+(ten.reduce((q,x)=>q+margin(x),0)/ten.length).toFixed(1):0};
+}
 async function main(){
   const now=Date.now()/1000,file=process.argv[2]||'sports.json',out={updated:Math.round(now),leagues:{},games:[],results:{}};
   let old=null;try{old=JSON.parse(readFileSync(file))}catch{}
   if(old&&now-old.updated<3000&&!process.env.FORCE){console.log('Still fresh.');return}
   for(const [key,l] of Object.entries(LEAGUES)){
     try{
-      const pred=predict(l,await games(l)),season=Math.max(...pred.map(x=>x.g.season));
+      const all=await games(l),pred=predict(l,all),season=Math.max(...pred.map(x=>x.g.season));
       out.leagues[key]={name:l.name,season:record(pred.filter(x=>finished(x)&&x.g.season===season)),last:record(pred.filter(x=>finished(x)&&x.g.season===season-1))};
       for(const {g} of pred)if(g.done&&g.at>now-14*86400)out.results[key+g.id]=g.home.score>g.away.score?'home':g.home.score<g.away.score?'away':'tie';
       let find=()=>null;
@@ -83,7 +92,7 @@ async function main(){
       for(const {g,p} of soon){
         const k=find(g),cents=m=>{const b=+m.yes_bid_dollars,a=+m.yes_ask_dollars;return a>0&&a<1&&a-b<=.1?{mid:(a+b)/2,ask:a}:null},h=k&&cents(k.home),a=k&&cents(k.away);if(h&&a)priced++;
         const r=v=>Math.round(v*1000)/1000;
-        out.games.push({id:key+g.id,league:key,at:g.at,home:{name:g.home.name,record:g.home.record},away:{name:g.away.name,record:g.away.record},
+        out.games.push({id:key+g.id,league:key,at:g.at,home:{name:g.home.name,record:g.home.record,...past(all,g,g.home.id,g.away.id)},away:{name:g.away.name,record:g.away.record,...past(all,g,g.away.id,g.home.id)},
           p:{record:r(p.record),form:r(p.form),rating:r(p.rating),all:r(p.all)},kalshi:h&&a?{home:r(h.mid/(h.mid+a.mid)),askHome:h.ask,askAway:a.ask,event:k.event,series:l.kalshi,tickHome:k.home.ticker,tickAway:k.away.ticker}:null});
       }
       console.log(key,'finished',out.leagues[key].season.all,'last',out.leagues[key].last.all,'upcoming',soon.length,'with Kalshi price',priced);

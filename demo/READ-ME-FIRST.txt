@@ -1,0 +1,11 @@
+KALSHI DEMO BOT (fake money only)
+
+1. Go to https://demo.kalshi.co and make a demo account. Your normal Kalshi login does not work there.
+2. On the demo site open Account & security, then API Keys, then Create Key.
+   A key file downloads. Copy the Key ID shown on the screen.
+3. Unzip this folder first. Then put the key file inside it.
+4. Double-click Start. If it says it needs Node.js, install that and double-click Start again.
+5. Paste the Key ID when it asks. Then choose the minutes and the fake dollars per trade.
+
+Only use a key from the DEMO site. Never send your key file or passwords to anyone, and never put them online.
+Keep the computer awake while it runs. Press Ctrl+C to stop: it sells what it can and then closes.
