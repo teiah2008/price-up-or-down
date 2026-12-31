@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/news.mjs', 'scripts/sports.mjs', 'scripts/data.mjs', '.github/workflows/news.yml']
+    paths: ['scripts/news.mjs', 'scripts/sports.mjs', 'scripts/data.mjs', 'scripts/signals.mjs', '.github/workflows/news.yml']
 permissions:
   contents: write
 concurrency:

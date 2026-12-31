@@ -2,6 +2,7 @@
 // Usage: node scripts/data.mjs data.json history.json
 // data.json is small (last 60 days, for the app). history.json has everything (for testing).
 import {readFileSync,writeFileSync} from 'node:fs';
+import {signals} from './signals.mjs';
 const DAY=86400,now=Math.floor(Date.now()/1000),day=t=>new Date(t*1000).toISOString().slice(0,10),nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function get(url,kind='json'){
   let last;
@@ -18,8 +19,7 @@ const fred=async id=>Object.fromEntries((await get('https://fred.stlouisfed.org/
 const either=(...f)=>async()=>{let e;for(const x of f)try{return await x()}catch(q){e=q;console.log('trying the next source:',q.message)}throw e};
 const cboe=id=>async()=>Object.fromEntries((await get('https://cdn.cboe.com/api/global/us_indices/daily_prices/'+id+'_History.csv','text')).trim().split('\n').slice(1).map(l=>l.trim().split(',')).map(x=>[x[0].replace(/(\d+)\/(\d+)\/(\d+)/,'$3-$1-$2'),+x.at(-1)]).filter(x=>x[0]>='2016'&&x[1]>0));
 const euro=async()=>Object.fromEntries(Object.entries((await get('https://api.frankfurter.dev/v1/2016-01-01..?base=USD&symbols=EUR')).rates).map(([d,v])=>[d,v.EUR]));
-const START=Date.parse('2018-01-01')/1000,quick=process.env.QUICK==='1'&&(()=>{try{const o=JSON.parse(readFileSync(process.argv[3],'utf8')).series;return Object.keys(o.fundbtc||{}).length>400}catch{return false}})(),since=quick?now-70*DAY:START;
-const bitmex=x=>async()=>{const out=[];for(let i=0;;i+=500){const r=await get('https://www.bitmex.com/api/v1/funding?count=500&start='+i+'&symbol='+x+'&startTime='+day(since));out.push(...r.map(q=>[Date.parse(q.timestamp)/1000-1,q.fundingRate]));if(r.length<500)return daily(out,'mean');await nap(2100)}};
+const START=Date.parse('2018-01-01')/1000,quick=process.env.QUICK==='1'&&(()=>{try{const o=JSON.parse(readFileSync(process.argv[3],'utf8')).series;return Object.keys(o.stocks||{}).length>1000}catch{return false}})(),since=quick?now-70*DAY:START;
 const kraken=x=>async()=>daily((await get('https://futures.kraken.com/derivatives/api/v3/historical-funding-rates?symbol='+x)).rates.map(q=>[Date.parse(q.timestamp)/1000,q.relativeFundingRate*8]),'mean');
 const chain=(a,m)=>async()=>{
   let url='https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets='+a+'&metrics='+m+'&frequency=1d&page_size=10000&start_time='+day(quick?now-90*DAY:Date.parse('2016-01-01')/1000),o={};
@@ -27,7 +27,7 @@ const chain=(a,m)=>async()=>{
 const BOTS={
   mood:{name:'Mood bot',says:'How scared or greedy crypto traders feel',series:{
     fear:async()=>daily((await get('https://api.alternative.me/fng/?limit='+(quick?90:0))).data.map(x=>[+x.timestamp,+x.value]).reverse())}},
-  traders:{name:'Big traders bot',says:'Which way traders using borrowed money are betting',series:{fundbtc:either(bitmex('XBTUSD'),kraken('PF_XBTUSD')),fundeth:either(bitmex('ETHUSD'),kraken('PF_ETHUSD'))}},
+  traders:{name:'Big traders bot',says:'Which way traders using borrowed money are betting',series:{fundbtc:kraken('PF_XBTUSD'),fundeth:kraken('PF_ETHUSD')}},
   world:{name:'Stocks and dollar bot',says:'US stocks, stock market fear, the dollar and interest rates',series:{
     stocks:either(cboe('SPX'),()=>fred('SP500')),vix:either(cboe('VIX'),()=>fred('VIXCLS')),goldfear:cboe('GVZ'),dollar:euro,rate10:()=>fred('DGS10'),real10:()=>fred('DFII10')}},
   chain:{name:'Blockchain bot',says:'How busy the Bitcoin and Ethereum networks are, and coins moving to exchanges',series:Object.fromEntries(['btc','eth'].flatMap(a=>[['busy','AdrActCnt'],['in','FlowInExNtv'],['out','FlowOutExNtv'],['value','CapMVRVCur']].map(([k,m])=>[k+a,chain(a,m)])))},
@@ -50,5 +50,6 @@ if(!Object.values(bots).some(b=>b.ok)){console.error('No data at all; keeping th
 const round=o=>Object.fromEntries(Object.keys(o).sort().map(d=>[d,+o[d].toPrecision(7)])),cut=day(now-60*DAY);
 for(const s in series)series[s]=round(series[s]);
 writeFileSync(big,JSON.stringify({updated:now,series}));
-writeFileSync(small,JSON.stringify({updated:now,bots,series:Object.fromEntries(Object.entries(series).map(([s,o])=>[s,Object.fromEntries(Object.entries(o).filter(([d])=>d>=cut))]))}));
+const today=Math.floor(now/DAY)*DAY*1000;
+writeFileSync(small,JSON.stringify({updated:now,bots,signals:signals(series,today,today)[day(now)],series:Object.fromEntries(Object.entries(series).map(([s,o])=>[s,Object.fromEntries(Object.entries(o).filter(([d])=>d>=cut))]))}));
 process.exit(0);
