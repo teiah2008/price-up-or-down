@@ -31,6 +31,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bot h3{font-size:16px;margin:16px 0 6px}#bot summary{cursor:pointer;padding:12px 0;min-height:44px}
 #bot table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#bot th,#bot td{padding:7px 4px;border-top:1px solid #2a2e39;text-align:right;font-weight:400}#bot th:first-child{text-align:left}
 #plans,#bots{margin-top:10px}#bots button small{display:block}#heads a{color:inherit}#bots{flex-wrap:wrap}#bots button{flex:1 1 40%!important}#score{margin-top:12px;overflow-x:auto}#score table{width:100%}#plans button,#bots button{flex:1;padding:0 8px;border-color:#434651}#plans button[aria-pressed=true],#bots button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+#times{margin:6px 0 12px;gap:6px}#times button{flex:1 1 30%;padding:0 6px;font-size:14px;border-color:#434651}#times button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}#ownbox{display:block;margin:0 0 12px}#own{font:inherit;width:110px;min-height:44px;margin-left:8px;padding:0 10px;border-radius:8px;border:1px solid #787b86;background:#1e222d;color:#fff}#bot #countdown{margin:10px 0 0;font-size:17px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 #wipe{font-size:14px;margin-top:10px;border-color:#434651}
 #kalshi{display:block;text-align:center;padding:13px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600;text-decoration:none}
 #kalshi[hidden]{display:none}
@@ -92,7 +93,9 @@ footer{font-size:14px;margin-top:auto}
 <section id="bot"><h2>Practice bots</h2>
 <p>Pretend money only. Each bot starts with 50¢ and tries to grow it, using real prices. They trade up or down and switch when the price turns. After a win, half the profit is put away and the other half is doubled onto the next trade.</p>
 <h3>Profit target</h3><nav id="plans" aria-label="Profit target"><button data-p="quick">+0.1% quick</button><button data-p="two">+2%</button><button data-p="three">+3%</button></nav><p id="plan"></p>
-<button id="run" aria-pressed="false">Run bots</button>
+<h3>Run for how long?</h3><nav id="times" aria-label="How long to run"><button data-t="15">15 min</button><button data-t="30">30 min</button><button data-t="60">1 hour</button><button data-t="120">2 hours</button><button data-t="own">My own</button><button data-t="0">No limit</button></nav>
+<label id="ownbox" hidden>Minutes <input id="own" type="number" inputmode="numeric" min="1" max="1440" step="1"></label>
+<button id="run" aria-pressed="false">Run bots</button><p id="countdown" role="timer" hidden></p>
 <div id="totals"><div><small>Practice profit</small><b id="gross"></b></div><div><small>Wins</small><b id="hits"></b></div></div>
 <p id="botnote" role="status"></p>
 <div id="score"></div><p id="saved"></p>
@@ -501,6 +504,8 @@ const PLANS={
 const START=.5,FEE=.005,LIMIT=.1; // each bot starts with 50 cents and stops for the day after losing 10%
 const K=Bot.KALSHI,ROUNDS=['btc','eth']; // Kalshi's 15-minute rounds
 let plan=recall('plan',PLANS,'three'),botSeen=0;
+const TIMES={15:1,30:1,60:1,120:1,own:1,0:1};
+let lasts=recall('lasts',TIMES,'60'),own=60;try{const v=Math.round(+localStorage.getItem('own'));if(v>=1&&v<=1440)own=v}catch{}
 const BOTS={
   team:{say:()=>'The price, chart and news bots vote. It trades only when at least two of them agree.',wait:a=>'Votes: '+['price','chart','news'].map(k=>k+' '+({1:'up','-1':'down'}[votes[a]?.[k]]??'none')).join(', ')},
   price:{say:()=>plan==='quick'?'Buys after a fast drop, or sells after a fast spike.':'Follows a price that breaks out of its recent range.',wait:()=>plan==='quick'?'Watching for a fast drop or spike…':'Watching for a breakout, checked every hour…'},
@@ -524,6 +529,7 @@ try{
     bot.b[k]={...blank(),...x,open:x.open||{},cool:x.cool||{}};
     for(const a in bot.b[k].open){const t=bot.b[k].open[a];if(!A[a]||!(t.stake>0)||(k==='kalshi'?!t.round:!PLANS[t.plan]))delete bot.b[k].open[a]}}
   if(o?.from)bot.from=o.from;
+  if(o?.until>0)bot.until=o.until;if(o?.seen>0)botSeen=o.seen;if(o?.ended>0)bot.ended=o.ended;
   running=bot.on=o?.on===true;
 }catch{}
 const keep=()=>save('bot4',JSON.stringify(bot)),anyOpen=()=>Object.values(bot.b).some(x=>Object.keys(x.open).length);
@@ -542,8 +548,9 @@ function shut(k,a,p,why){
   if(why==='loss'||why==='lost')x.cool[a]=now()+(t.round?K.cool:PLANS[t.plan].cool);
   if(why==='profit'||why==='even')delete botMinute[k+a]; // look for the next trade straight away
 }
+const timeUp=()=>bot.until&&now()>=bot.until;
 function enter(k,a,side,entry,more){
-  const x=bot.b[k];
+  const x=bot.b[k];if(timeUp())return;
   if(x.day!==today()){x.day=today();x.dayStart=x.money+x.saved}
   if(!side||x.open[a]||now()<(x.cool[a]||0)||stopped(x)||x.money<.01)return;
   // No trade may use more than half of the bot's trading money, or more than what is free.
@@ -553,15 +560,19 @@ function enter(k,a,side,entry,more){
 }
 // Work out what happened to an open trade while the app was closed.
 async function catchUp(k,a){
-  const open=bot.b[k].open,t=open[a],o=PLANS[t.plan],long=now()-t.at>4*3600;
+  // Only look at the time since the app last checked; earlier prices were already dealt with.
+  const open=bot.b[k].open,t=open[a],o=PLANS[t.plan],from=Math.max(t.at,botSeen),long=now()-from>4*3600,end=bot.until||1/0;let last=null;
   for(const p of await coinbase(A[a],R[long?'7d':'15m'],roundStart())){
-    if(p.t<t.at)continue;
+    if(p.t<from)continue;
+    if(p.t>=end)break;
+    last=p.c;
     if(open[a]!==t)return;
     const loss=t.entry*(1-t.side*(t.lock?0:o.sl)),win=t.entry*(1+t.side*o.tp),far=t.side>0?p.h:p.l;
     if(t.side>0?p.l<=loss:p.h>=loss)return shut(k,a,loss,t.lock?'even':'loss');
     if(t.side>0?p.h>=win:p.l<=win)return shut(k,a,win,'profit');
     if(Bot.halfway(t,far,o))t.lock=1;
   }
+  if(timeUp()&&open[a]===t&&last!==null)shut(k,a,last,'timer'); // the time ran out while the app was closed
 }
 const middle=(d,at)=>{const c=d.filter(c=>c.t<at&&c.t>=at-300).at(-1);return c?(c.o+c.c)/2:null}; // like Kalshi, the minute before the round
 async function playRound(a,p,gone){
@@ -589,7 +600,7 @@ async function playRound(a,p,gone){
   if(left>=K.last&&left<=Q-K.first)enter('kalshi',a,side,(side>0?up:1-up)+K.spread/2,{round:st,note:Math.round(100*(side>0?up:1-up))+'% chance at that moment'});
 }
 async function work(){
-  if(!running||botBusy||document.hidden)return;
+  if(!running||botBusy||document.hidden&&now()-botSeen<30)return; // slower in a background tab
   botBusy=true;let ok=0;const o=PLANS[plan],away=now()-botSeen>60,mine=bot;
   const gone=()=>!running||bot!==mine||PLANS[plan]!==o;
   await getNews();
@@ -600,8 +611,9 @@ async function work(){
       for(const k of ['team','price','chart','news']){
         if(away&&bot.b[k].open[a]){await catchUp(k,a);if(gone())return}
         const t=bot.b[k].open[a];if(!t)continue;
-        const v=Bot.verdict(t,p,PLANS[t.plan])||(now()-t.at>PLANS[t.plan].hold?'time':'');if(Bot.halfway(t,p,PLANS[t.plan]))t.lock=1;if(v)shut(k,a,p,v);
+        const v=Bot.verdict(t,p,PLANS[t.plan])||(now()-t.at>PLANS[t.plan].hold?'time':'');if(Bot.halfway(t,p,PLANS[t.plan]))t.lock=1;if(v)shut(k,a,p,v);else if(timeUp())shut(k,a,p,'timer');
       }
+      if(timeUp()){const t=bot.b.kalshi.open[a];if(t&&t.round===roundStart())shut('kalshi',a,at(t,a),'timer');else if(t)await playRound(a,p,gone);return}
       // If the signal now points the other way, close the trade and open the opposite one.
       const act=(k,side,note)=>{const t=bot.b[k].open[a];if(t&&side===-t.side)shut(k,a,p,'turn');if(!quiet[a])enter(k,a,side,p,{plan,note})};
       const n=newsOf(a);if(n&&botMinute['news'+a]!==slot){botMinute['news'+a]=slot;act('news',Math.sign(n.side)||0,n.good+' good and '+n.bad+' bad headlines')}
@@ -619,20 +631,29 @@ async function work(){
       for(const k of due){botMinute[k+a]=slot;const side=k==='team'?agree:k==='chart'?lines:look.at(-1);act(k,side,k==='team'?Object.keys(v).filter(x=>v[x]===side).join(' and ')+' agreed':k==='chart'?'chart lines all pointed '+(side>0?'up':'down'):plan==='quick'?(side>0?'fast drop':'fast spike'):(side>0?'broke above':'broke below')+' its range')}
     }catch(e){console.warn('bot',a,e)}
   }));
-  if(ok)botSeen=now();botError=!ok;botBusy=false;if(bot===mine)keep();showBot();
+  if(ok)botSeen=bot.seen=now();botError=!ok;botBusy=false;
+  if(bot===mine&&running&&timeUp()&&!anyOpen()){running=bot.on=false;bot.ended=bot.until;bot.until=0;awake()}
+  if(bot===mine)keep();showBot();
 }
 const at=(t,a)=>t.round?t.now??t.entry:botPrice[a]??t.entry;
 const total=x=>{let g=x.money+x.saved-START;for(const a in x.open)g+=worth(x.open[a],at(x.open[a],a));return g};
 const TITLE={team:'Team bot',price:'Price bot',chart:'Chart bot',news:'News bot',kalshi:'Kalshi bot'};
 const unused=x=>!x.n&&!Object.keys(x.open).length;
+function countdown(){
+  const c=$('countdown'),l=Math.max(0,Math.ceil((bot.until||0)-now())),z=n=>String(n).padStart(2,'0');
+  c.hidden=!(running||bot.ended);
+  c.textContent=running?!bot.until?'No time limit':l?'Shuts down in '+(l>=3600?Math.floor(l/3600)+':'+z(Math.floor(l/60)%60):Math.floor(l/60))+':'+z(l%60):'Time is up. Closing the last trades…':bot.ended?'Shut down by itself at '+time(bot.ended,{hour:'numeric',minute:'2-digit'})+'. All trades are closed.':'';
+}
+setInterval(countdown,1000);
 function showBot(){
+  countdown();press('t',lasts);$('ownbox').hidden=lasts!=='own';
   const all=Object.values(bot.b),me=bot.b[who],n=all.reduce((q,x)=>q+x.n,0),right=all.reduce((q,x)=>q+x.right,0),g=all.reduce((q,x)=>q+total(x),0),none=all.every(unused);
   $('plan').textContent=PLANS[plan].say;press('p',plan);press('k',who);$('about').textContent=BOTS[who].say();
   for(const b of document.querySelectorAll('#bots button')){const x=bot.b[b.dataset.k],s=document.createElement('small');s.textContent=coins(START+total(x));b.textContent=TITLE[b.dataset.k];b.append(s)}
   $('gross').textContent=none?'0¢':cash(g);$('gross').className=none?'sflat':toneOf(g);
   $('hits').textContent=n?right+' of '+n+' ('+Math.round(100*right/n)+'%)':'–';
   $('run').textContent=running?'STOP: close all trades now':'Run bots';$('run').setAttribute('aria-pressed',running);
-  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. They only start new trades while this app is open. When you come back, they work out what happened to open trades.'):anyOpen()?'Paused with trades still open. Tap Run bots to carry on.':'Stopped.')+' Profit does not include trading fees; the table shows it with them.';
+  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. Keep this app open: they only start new trades while it is open. When you come back, they work out what happened to open trades.'):anyOpen()?'Paused with trades still open. Tap Run bots to carry on.':'Stopped.')+' Profit does not include trading fees; the table shows it with them.';
   const cell=(tag,x)=>{const c=document.createElement(tag);c.textContent=x;return c},tr=(...c)=>{const l=document.createElement('tr');l.append(...c);return l},tb=document.createElement('table');
   tb.append(tr(...['Bot','Money','With fees','Wins','Worst'].map(x=>cell('th',x))),...Object.keys(BOTS).map(k=>{const x=bot.b[k],m=START+total(x);return tr(cell('th',TITLE[k].replace(' bot','')),cell('td',coins(m)),cell('td',coins(Math.max(0,m-x.fees))),cell('td',x.n?Math.round(100*x.right/x.n)+'%':'–'),cell('td',x.worst<0?cash(x.worst):'–'))}));
   const held=Object.keys(A).filter(a=>bot.from?.[a]&&botPrice[a]);
@@ -645,7 +666,7 @@ function showBot(){
     if(!t)return row(A[a].name,!running?'No trade':quiet[a]&&who!=='kalshi'?'Market is quiet, waiting…':stopped(me)?'Daily loss limit reached. Back tomorrow.':me.money<.01?'Out of money. Tap Start over.':now()<(me.cool[a]||0)?'Resting after a loss until '+time(me.cool[a],{hour:'numeric',minute:'2-digit'}):BOTS[who].wait(a),botPrice[a]&&running?usd(botPrice[a]):'–','sflat');
     const p=at(t,a),v=worth(t,p),c=n=>Math.round(n*100)+'¢';
     return row(A[a].name+' · '+word(t.side),(t.round?'In at '+c(t.entry)+', now '+c(p)+' · target '+c(Math.min(1,t.entry+K.tp)):'In at '+usd(t.entry)+', now '+usd(p)+' · target '+usd(t.entry*(1+t.side*PLANS[t.plan].tp)))+(t.lock?' · break-even protected':''),cash(v),toneOf(v))}));
-  const why={profit:'took profit',loss:'cut the loss',time:'time ran out',stop:'you stopped it',turn:'price turned',even:'broke even',won:'won the round',lost:'lost the round'};
+  const why={profit:'took profit',loss:'cut the loss',time:'time ran out',stop:'you stopped it',timer:'time was up',turn:'price turned',even:'broke even',won:'won the round',lost:'lost the round'};
   $('done').replaceChildren(...(me.done.length?me.done.slice(0,20).map(d=>row((A[d.a]?.name??d.a)+' · '+word(d.side)+' · '+(why[d.why]??''),(d.round?Math.round(d.entry*100)+'¢ → '+Math.round(d.exit*100)+'¢':usd(d.entry)+' → '+usd(d.exit))+' · '+time(d.at,{hour:'numeric',minute:'2-digit'})+(d.note?' · Why: '+d.note:''),cash(d.gross),toneOf(d.gross))):[row('None yet','The bot can take a while to find a trade.','','')]));
   $('newsbox').hidden=who!=='news';
   const w={1:'Good for the price','-1':'Bad for the price',0:'Mixed'},got=Object.keys(A).filter(newsOf);
@@ -653,16 +674,19 @@ function showBot(){
   $('heads').replaceChildren(...got.flatMap(a=>newsOf(a).top.filter(h=>h.score).slice(0,3).map(h=>{const li=row('',A[a].name+' · '+h.from,h.score>0?'Good':'Bad',h.score>0?'sup':'sdown'),l=document.createElement('a');l.textContent=h.title;if(/^https:\/\//.test(h.url))l.href=h.url;l.target='_blank';l.rel='noopener noreferrer';li.firstChild.prepend(l);return li})));
 }
 $('run').onclick=()=>{
-  if(running){running=bot.on=false;for(const k in BOTS)for(const a in bot.b[k].open)shut(k,a,at(bot.b[k].open[a],a),'stop');keep()}
-  else{running=bot.on=true;botMinute={};votes={};quiet={};keep();work()}
-  showBot();
+  if(running){running=bot.on=false;bot.until=0;for(const k in BOTS)for(const a in bot.b[k].open)shut(k,a,at(bot.b[k].open[a],a),'stop');keep()}
+  else{const m=lasts==='own'?own:+lasts;bot.until=m?now()+m*60:0;bot.ended=0;running=bot.on=true;botSeen=now();botMinute={};votes={};quiet={};keep();work()}
+  showBot();awake();
 };
+$('times').onclick=e=>{const v=e.target.dataset.t;if(v){lasts=v;save('lasts',v);if(running){const m=v==='own'?own:+v;bot.until=m?now()+m*60:0;keep()}showBot();if(v==='own')$('own').focus()}};
+$('own').value=own;
+$('own').onchange=()=>{own=Math.min(1440,Math.max(1,Math.round(+$('own').value)||60));$('own').value=own;save('own',own);if(running&&lasts==='own'){bot.until=now()+own*60;keep()}showBot()};
 $('plans').onclick=e=>{const v=e.target.dataset.p;if(v&&v!==plan){plan=v;save('plan',v);botMinute={};showBot();work()}};
 $('bots').onclick=e=>{const v=e.target.closest('button')?.dataset.k;if(v){who=v;save('who',v);showBot();if(v==='news')getNews().then(showBot)}};
 let sure=0;
 $('wipe').onclick=()=>{
   if(Date.now()-sure>4000){sure=Date.now();$('wipe').textContent='Tap again to erase the results';setTimeout(()=>$('wipe').textContent='Start over',4000);return}
-  sure=0;running=false;bot={on:false,b:team()};keep();$('wipe').textContent='Start over';showBot();
+  sure=0;running=false;bot={on:false,b:team()};botSeen=0;keep();$('wipe').textContent='Start over';showBot();
 };
 showBot();
 // ---- Sports picks ----
@@ -729,7 +753,8 @@ function tick(){
 // Round alerts. These only run while the app is open: phones pause web pages in the background.
 let alerts=false, audio=null, lock=null, rung=roundStart();
 async function awake(){
-  try{if(alerts&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}
+  if(!alerts&&!running){lock?.release().catch(()=>{});return}
+  try{if((alerts||running)&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}
 }
 function chime(){
   if(!audio)return;
