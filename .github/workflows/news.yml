@@ -8,7 +8,9 @@ on:
     paths: ['scripts/news.mjs', 'scripts/sports.mjs', 'scripts/data.mjs', '.github/workflows/news.yml']
 permissions:
   contents: write
-concurrency: news
+concurrency:
+  group: news
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   news:
     runs-on: ubuntu-latest
@@ -23,7 +25,7 @@ jobs:
           done
           node scripts/news.mjs out/news.json || echo "::warning::news failed"
           node scripts/sports.mjs out/sports.json || echo "::warning::sports failed"
-          QUICK=$([ -s out/history.json ] && echo 1) node scripts/data.mjs out/data.json out/history.json || echo "::warning::market data failed"
+          QUICK=$([ -s out/history.json ] && echo 1) timeout 200 node scripts/data.mjs out/data.json out/history.json || echo "::warning::market data failed"
           ls -l out/*.json
         env:
           FORCE: ${{ github.event_name != 'schedule' && '1' || '' }} # always refresh after a change
