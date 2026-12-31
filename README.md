@@ -11,3 +11,5 @@ see `lightweight-charts.LICENSE`.
 
 The practice bots use pretend money. The news bot reads `news.json` on the `news-data` branch, which
 `.github/workflows/news.yml` refreshes about twice an hour with `scripts/news.mjs`.
+
+The Sports page reads `sports.json` from the same branch, made by `scripts/sports.mjs` from ESPN scores and Kalshi prices.
