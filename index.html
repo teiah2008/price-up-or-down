@@ -13,8 +13,10 @@ body.up{background:#0b5d3b}body.down{background:#96271f}
 main{max-width:900px;margin:auto;padding:24px 20px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
 h1{font-size:18px;margin:0;font-weight:600}
 #verdict{font-size:clamp(44px,12vw,104px);line-height:1;font-weight:800;margin:0}
-#price{font-size:clamp(28px,6vw,44px);font-weight:600;font-variant-numeric:tabular-nums}
-#change{font-size:19px}
+#stats{display:flex;flex-wrap:wrap;gap:10px 28px;font-variant-numeric:tabular-nums}
+#stats small{display:block;font-size:14px}#stats b{display:block;font-size:clamp(23px,5vw,38px);line-height:1.2}#stats [hidden]{display:none}
+#change{font-size:16px}#left{margin-left:auto}
+#tools button[data-s][aria-pressed=true]{background:#d1d4dc;border-color:#d1d4dc;color:#131722}
 nav{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #ffffff80;background:none;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#111}
@@ -22,39 +24,55 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #kalshi{display:block;text-align:center;padding:13px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600;text-decoration:none}
 #kalshi[hidden]{display:none}
 #kalshi:focus-visible{outline:3px solid #fff;outline-offset:2px}
-svg{width:100%;height:240px;display:block;overflow:visible}
+#panel{background:#131722;border-radius:12px;padding:10px 0 4px;overflow:hidden}
+#read{min-height:38px;font-size:13px;line-height:19px;color:#d1d4dc;font-variant-numeric:tabular-nums;padding:0 10px}
+#chart{height:380px}#chart.tall{height:480px}#chart.taller{height:570px}
+#tools{padding:8px 10px 6px;gap:6px}#tools button{font-size:14px;padding:0 12px;border-color:#434651;color:#d1d4dc}
+#tools button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+#signals{background:#131722;border-radius:12px;padding:14px 16px}
+#signals h2{font-size:18px;margin:0 0 6px}#signals ul{list-style:none;margin:0;padding:0}
+#signals li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #2a2e39}
+#signals p{margin:6px 0 0;font-size:14px;color:#b2b5be}
+.sup{color:#2fc79b}.sdown{color:#ff6b76}.sflat{color:#d1d4dc}
 #news:not(:empty){padding:12px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600}
-#round{font-size:19px;font-variant-numeric:tabular-nums}#round strong{font-size:26px}
+#round{font-size:15px}
 footer{font-size:14px;margin-top:auto}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
 </style></head><body><main>
 <nav id="assets" aria-label="What to track"><button data-a="btc">Bitcoin</button><button data-a="eth">Ethereum</button><button data-a="gold">Gold</button></nav>
 <h1 id="name"></h1>
 <div role="status"><p id="verdict">Loading…</p></div>
-<div><div id="price"></div><div id="change"></div></div>
+<div id="stats"><div id="beat" hidden><small>Round start</small><b id="startprice"></b></div>
+<div><small>Now</small><b id="price"></b><div id="change"></div></div>
+<div id="left" hidden><small>Time left</small><b id="clock"></b></div></div>
 <nav id="ranges" aria-label="Time range">
 <button data-r="15m">15 min</button><button data-r="1h">1 hour</button><button data-r="24h">24 hours</button><button data-r="7d">7 days</button><button data-r="30d">30 days</button>
 </nav>
 <button id="alert" aria-pressed="false">Alert me every new round</button>
 <div id="news" role="alert"></div>
-<svg id="chart" role="img" aria-label="Price chart"></svg>
+<div id="panel"><div id="read"></div>
+<div id="chart" role="img" aria-label="Candle chart. Green candles closed higher, red candles closed lower."></div>
+<nav id="tools" aria-label="Chart style and indicators"><button data-s="line">Line</button><button data-s="candles">Candles</button><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button><button id="reset">Reset zoom</button></nav></div>
+<section id="signals" hidden><h2 id="overall"></h2><ul id="votes"></ul><p>Indicators only describe recent moves and are often wrong. This is not financial advice.</p></section>
 <div id="range"></div>
-<div id="round" hidden><strong id="clock"></strong><br><span id="target"></span></div>
+<div id="round" hidden><span id="target"></span></div>
 <a id="kalshi" href="https://kalshi.com/markets/kxbtc15m" target="_blank" rel="noopener">Open Bitcoin on Kalshi</a>
 <footer><div id="note"></div><div id="status"></div>Shows what the price has already done. It does not predict what comes next.</footer>
-</main><script>
+</main><script src="lightweight-charts.js"></script>
+<script>
 {
 const $=i=>document.getElementById(i), HOUR=3600, Q=900; // Kalshi's rounds run :00, :15, :30, :45
 const A={
   btc:{name:'Bitcoin',cb:'BTC-USD',kr:'XBTUSD',kalshi:'kxbtc15m'},
   eth:{name:'Ethereum',cb:'ETH-USD',kr:'ETHUSD',kalshi:'kxeth15m'},
-  gold:{name:'Gold',cb:'PAXG-USD',kr:'PAXGUSD',note:'Gold price per troy ounce, taken from PAX Gold (PAXG), a gold-backed token. It can differ a little from the official gold price.'}};
-// s = length in seconds; cb / kr = candle size for each exchange (seconds / minutes)
-const R={'15m':{s:Q,cb:60,kr:1,round:true},'1h':{s:HOUR,cb:60,kr:1,t:'the last hour'},
- '24h':{s:24*HOUR,cb:300,kr:5,t:'the last 24 hours'},'7d':{s:168*HOUR,cb:3600,kr:60,t:'the last 7 days'},
- '30d':{s:720*HOUR,cb:21600,kr:240,t:'the last 30 days'}};
+  gold:{name:'Gold',cb:'PAXG-USD',kr:'PAXGUSD',mid:true,note:'Gold price per troy ounce, taken from PAX Gold (PAXG), a gold-backed token. It trades less often than Bitcoin, so it moves more slowly, and it can differ a little from the official gold price.'}};
+// s = length in seconds; cb / kr = candle size for each exchange (seconds / minutes); b = candle size on screen
+const R={'15m':{s:Q,cb:60,kr:1,b:60,round:true},'1h':{s:HOUR,cb:60,kr:1,b:60,t:'the last hour'},
+ '24h':{s:24*HOUR,cb:900,kr:15,b:1800,t:'the last 24 hours'},'7d':{s:168*HOUR,cb:3600,kr:60,b:14400,t:'the last 7 days'},
+ '30d':{s:720*HOUR,cb:21600,kr:240,b:43200,t:'the last 30 days'}};
 const FLAT=0.05; // outside rounds, moves smaller than this % count as "flat"
-let cur='15m', asset='btc', shown='', busy=false, seq=0, pts=[], span=[0,1], okAt=0;
+let cur='15m', asset='btc', shown='', busy=false, seq=0, pts=[], view=null, ui=null, source='', okAt=0;
+const LEAD=1800; // the 15-minute view also shows the 30 minutes before the round
 const recall=(k,o,d)=>{try{const v=localStorage.getItem(k);return Object.hasOwn(o,v)?v:d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 cur=recall('range',R,cur);asset=recall('asset',A,asset);
@@ -65,22 +83,30 @@ async function json(u){
   const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});
   if(!r.ok)throw Error('HTTP '+r.status);return r.json();
 }
-// Both return [{t, o, c}] in time order, ending with the newest price.
+// Both return candles [{t, o, h, l, c}] in time order, ending with the newest price.
+async function quote(a){
+  const k=await json('https://api.exchange.coinbase.com/products/'+a.cb+'/ticker');
+  // Gold's token can go minutes without a trade, so use the middle of the live buy and sell prices.
+  const mid=a.mid&&+k.bid>0&&+k.ask>0, t=mid?now():Date.parse(k.time)/1000, p=mid?(+k.bid+ +k.ask)/2:+k.price;
+  if(!(p>0&&t>0))throw Error('no live price');
+  return {t,p};
+}
 async function coinbase(a,r,from){
   // Coinbase caches candles for 5 minutes. A new end time each minute gets fresh ones,
   // and the ticker supplies the live price.
   const u='https://api.exchange.coinbase.com/products/'+a.cb, m=Math.floor(now()/60)*60, g=r.cb;
-  const [d,k]=await Promise.all([json(u+'/candles?granularity='+g+'&start='+(Math.floor(from/60)*60-(r.round?600:0))+'&end='+m),json(u+'/ticker')]);
-  const t=Date.parse(k.time)/1000, p=+k.price, out=d.map(x=>({t:x[0],o:x[3],c:x[4],e:x[0]+g})).sort((a,b)=>a.t-b.t);
-  if(!(p>0&&t>0))throw Error('no live price');
-  if(!out.length||t>out.at(-1).t)out.push({t,o:p,c:p,e:t});
+  const [d,k]=await Promise.all([json(u+'/candles?granularity='+g+'&start='+Math.min(Math.floor(from/60)*60,m-298*g)+'&end='+m),quote(a)]);
+  const {t,p}=k, out=d.map(x=>({t:x[0],l:x[1],h:x[2],o:x[3],c:x[4],v:x[5]})).sort((a,b)=>a.t-b.t);
+  const at=Math.floor(t/g)*g, z=out.at(-1);
+  if(z&&z.t===at)Object.assign(z,{c:p,h:Math.max(z.h,p),l:Math.min(z.l,p)});
+  else if(!z||at>z.t){const o=z?z.c:p;out.push({t:at,o,c:p,h:Math.max(o,p),l:Math.min(o,p),v:0})}
   return out;
 }
 async function kraken(a,r){
   const d=await json('https://api.kraken.com/0/public/OHLC?pair='+a.kr+'&interval='+r.kr);
   if(d.error?.length)throw Error(d.error[0]);
   const k=Object.keys(d.result).find(k=>k!=='last');
-  return d.result[k].map(x=>({t:x[0],o:+x[1],c:+x[4],e:x[0]+r.kr*60}));
+  return d.result[k].map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[6]}));
 }
 function before(all,from){
   const p=all.filter(p=>p.t<from).at(-1);
@@ -103,15 +129,16 @@ async function update(id,a,r,k){
         // Like Kalshi, start from the price in the minute before the round.
         const prev=before(all,from);
         start=(prev.o+prev.c)/2;
-        if(!d.length)d.push({t:from,o:prev.c,c:prev.c,e:from});
+        if(!d.length)d.push({t:from,o:prev.c,h:prev.c,l:prev.c,c:prev.c,v:0});
         if(now()-d.at(-1).t>600)throw Error('prices are out of date');
       }else{
         if(d.length<2)throw Error('not enough data');
         start=d[0].o;
       }
-      const n=now();
-      pts=[{t:from,v:start},...d.map(p=>({t:Math.max(from,Math.min(p.e,n)),v:p.c}))];
-      span=[from,r.round?from+Q:n];
+      const last=all.at(-1).c;
+      pts=group(all,r.b);
+      view={start,price:last,b:r.b,round:r.round?from:0,from:r.round?from-LEAD:from,to:r.round?from+Q:pts.at(-1).t+r.b,
+        lo:Math.min(start,...d.map(p=>p.l)),hi:Math.max(start,...d.map(p=>p.h))};
       show(a,r,name,k);return;
     }catch(e){if(id!==seq)return;console.warn(name,e)}
   }
@@ -120,37 +147,185 @@ async function update(id,a,r,k){
   $('status').textContent=okAt?'Could not update. Prices shown are from '+new Date(okAt).toLocaleTimeString()+'. Retrying…':'Could not get prices from Coinbase or Kraken. Check your internet connection. Retrying…';
   if(!okAt)$('verdict').textContent='No price yet';
 }
+// Join small candles into bigger ones, and fill quiet spells with flat candles.
+function group(d,b){
+  const out=[];
+  for(const p of d){
+    const t=Math.floor(p.t/b)*b;let z=out.at(-1);
+    if(z&&z.t===t){z.h=Math.max(z.h,p.h);z.l=Math.min(z.l,p.l);z.c=p.c;z.v+=p.v;continue}
+    while(z&&z.t+b<t&&out.length<2000){z={t:z.t+b,o:z.c,h:z.c,l:z.c,c:z.c,v:0};out.push(z)}
+    out.push({...p,t});
+  }
+  return out;
+}
 function clear(){
-  pts=[];okAt=0;shown='';document.body.className='';
-  for(const i of ['price','change','range','target'])$(i).textContent='';
-  $('chart').innerHTML='';document.title='Price up or down';
+  pts=[];view=null;$('read').textContent='';$('signals').hidden=true;if(ui){ui.key='';paint([])}okAt=0;shown='';document.body.className='';
+  for(const i of ['price','change','range','target','startprice'])$(i).textContent='';
+  document.title='Price up or down';
 }
 function show(a,r,name,k){
-  shown=k;okAt=Date.now();
-  const v=pts.map(p=>p.v),s=v[0],b=v.at(-1),pc=(b-s)/s*100,dir=(r.round?s===b:Math.abs(pc)<FLAT)?'flat':pc>0?'up':'down',sign=pc<0?'−':'+';
+  shown=k;source=name;okAt=Date.now();
+  const s=view.start,b=view.price,pc=(b-s)/s*100,dir=(r.round?s===b:Math.abs(pc)<FLAT)?'flat':pc>0?'up':'down',sign=pc<0?'−':'+';
   document.body.className=dir;
   $('verdict').textContent={up:'▲ Going up',down:'▼ Going down',flat:'Flat'}[dir];
-  $('price').textContent=usd(b);
-  $('change').textContent=sign+usd(Math.abs(b-s))+' ('+sign+Math.abs(pc).toFixed(2)+'%) '+(r.round?'since this round started':'over '+r.t);
-  $('target').textContent=r.round?name+' price at the start: '+usd(s)+'.'+(a.kalshi?' Kalshi uses a different price source, so its target will differ and a close round can end the other way.':''):'';
-  $('range').textContent='Low '+usd(Math.min(...v))+' · High '+usd(Math.max(...v));
-  $('status').textContent='Updated '+new Date(okAt).toLocaleTimeString()+' from '+name+'. Refreshes every '+(r.round?10:30)+' seconds.';
+  $('price').textContent=usd(b);$('startprice').textContent=usd(s);
+  $('change').textContent=sign+usd(Math.abs(b-s))+' ('+sign+Math.abs(pc).toFixed(2)+'%) '+(r.round?'this round':'over '+r.t);
+  $('target').textContent=r.round?'Round start is the '+name+' price.'+(a.kalshi?' Kalshi uses a different price source, so its target will differ and a close round can end the other way.':''):'';
+  $('range').textContent='Low '+usd(view.lo)+' · High '+usd(view.hi);
+  $('status').textContent='Updated '+new Date(okAt).toLocaleTimeString()+' from '+name+(r.round&&name==='Coinbase'?'. Live.':'. Refreshes every '+(r.round?10:30)+' seconds.');
   document.title=(dir==='up'?'▲ ':dir==='down'?'▼ ':'')+usd(b)+' '+a.name;
   draw();
 }
-function draw(){
-  if(!pts.length)return;
-  const w=$('chart').clientWidth,h=240,v=pts.map(p=>p.v),lo=Math.min(...v),hi=Math.max(...v);
-  const y=v=>h-6-(v-lo)/((hi-lo)||1)*(h-12),x=t=>((t-span[0])/(span[1]-span[0])*w).toFixed(1);
-  // In a round, the chart leaves empty space for the minutes still to come.
-  const line=pts.map((p,i)=>(i?'L':'M')+x(p.t)+' '+y(p.v).toFixed(1)).join('');
-  $('chart').innerHTML=`<path d="${line}L${x(pts.at(-1).t)} ${h}L0 ${h}Z" fill="#ffffff26"/><path d="M0 ${y(v[0])}H${w}" stroke="#ffffff99" stroke-dasharray="4 5"/><path d="${line}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+// Between full refreshes, move the newest candle with the live price every 2 seconds.
+let asking=false;
+async function live(){
+  const k=key(),id=seq,a=A[asset],r=R[cur];
+  if(asking||busy||document.hidden||!r.round||source!=='Coinbase'||shown!==k||!view)return;
+  asking=true;
+  try{
+    const q=await quote(a);
+    if(id!==seq||shown!==k||key()!==k)return;
+    const t=Math.floor(q.t/view.b)*view.b,z=pts.at(-1),p=q.p;
+    if(t<z.t)return;
+    if(t===z.t)Object.assign(z,{c:p,h:Math.max(z.h,p),l:Math.min(z.l,p)});
+    else pts=group([...pts,{t,o:z.c,h:Math.max(z.c,p),l:Math.min(z.c,p),c:p,v:0}],view.b);
+    view.price=p;view.lo=Math.min(view.lo,p);view.hi=Math.max(view.hi,p);
+    show(a,r,source,k);
+  }catch(e){console.warn('live',e)}finally{asking=false}
 }
+// ---- Indicators. Each returns one value per candle, or null until there is enough history.
+function ema(v,n){
+  let e=null,sum=0;
+  return v.map((x,i)=>{if(i<n-1){sum+=x;return null}e=e===null?(sum+x)/n:e+(x-e)*2/(n+1);return e});
+}
+function bands(v,n=20,k=2){
+  return v.map((_,i)=>{if(i<n-1)return null;const w=v.slice(i-n+1,i+1),m=w.reduce((a,b)=>a+b)/n,sd=Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/n);return{m,u:m+k*sd,l:m-k*sd}});
+}
+function rsi(v,n=14){
+  let g=0,l=0;
+  return v.map((x,i)=>{
+    if(!i)return null;
+    const d=x-v[i-1],a=Math.max(d,0),b=Math.max(-d,0);
+    if(i<=n){g+=a/n;l+=b/n;if(i<n)return null}else{g=(g*(n-1)+a)/n;l=(l*(n-1)+b)/n}
+    return g+l===0?50:100*g/(g+l);
+  });
+}
+function macd(v){
+  const f=ema(v,12),s=ema(v,26),line=v.map((_,i)=>s[i]===null?null:f[i]-s[i]),k=line.findIndex(x=>x!==null);
+  if(k<0)return v.map(()=>null);
+  const sig=ema(line.slice(k),9);
+  return line.map((m,i)=>i<k||sig[i-k]===null?null:{m,s:sig[i-k],h:m-sig[i-k]});
+}
+// ---- Chart
+const UP='#089981',DOWN='#f23645';
+// Rounds open as a clean line, longer views as candles. Each style remembers its own indicators.
+let style={round:'line',long:'candles'}, picks={line:{ema:false,bb:false,vol:false,rsi:false,macd:false},candles:{ema:true,bb:false,vol:true,rsi:true,macd:false}};
+try{
+  const o=JSON.parse(localStorage.getItem('chart'));
+  for(const k in style)if(Object.hasOwn(picks,o?.style?.[k]))style[k]=o.style[k];
+  for(const k in picks)for(const i in picks[k])if(typeof o?.picks?.[k]?.[i]==='boolean')picks[k][i]=o.picks[k][i];
+}catch{}
+const kind=()=>R[cur].round?'round':'long';
+let on=picks[style[kind()]];
+const time=(t,o)=>new Date(t*1000).toLocaleString([],o);
+function build(){
+  if(ui){ui.chart.remove();ui=null}
+  const sty=style[kind()];on=picks[sty];tools();
+  if(!window.LightweightCharts)return;
+  const L=LightweightCharts,extra=on.rsi+on.macd;
+  $('chart').className=['','tall','taller'][extra];
+  const chart=L.createChart($('chart'),{autoSize:true,
+    layout:{background:{color:'#131722'},textColor:'#b2b5be',fontSize:12,attributionLogo:true,panes:{separatorColor:'#2a2e39',enableResize:false}},
+    grid:{vertLines:{color:'#1f2430'},horzLines:{color:'#1f2430'}},rightPriceScale:{borderColor:'#2a2e39'},crosshair:{mode:L.CrosshairMode.Normal},
+    handleScroll:{vertTouchDrag:false},
+    localization:{timeFormatter:t=>time(t,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})},
+    timeScale:{borderColor:'#2a2e39',timeVisible:true,secondsVisible:false,rightOffset:2,minBarSpacing:1,
+      tickMarkFormatter:(t,k)=>k<=2?time(t,{month:'short',day:'numeric'}):time(t,{hour:'numeric',minute:'2-digit'})}});
+  const quiet={lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false},line=(color,pane=0,o={})=>chart.addSeries(L.LineSeries,{color,lineWidth:2,...quiet,...o},pane);
+  ui={chart,key:'',sty};
+  if(on.vol){ui.vol=chart.addSeries(L.HistogramSeries,{priceScaleId:'vol',priceFormat:{type:'volume'},...quiet},0);chart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}})}
+  ui.candles=sty==='line'?chart.addSeries(L.AreaSeries,{lineColor:'#4d9fff',topColor:'#2f6fe0a0',bottomColor:'#2f6fe010',lineWidth:3,lineType:L.LineType.Curved,priceLineVisible:false},0)
+    :chart.addSeries(L.CandlestickSeries,{upColor:UP,downColor:DOWN,wickUpColor:UP,wickDownColor:DOWN,borderVisible:false},0);
+  ui.candles.priceScale().applyOptions({scaleMargins:{top:.08,bottom:on.vol?.22:.08}});
+  ui.marks=L.createSeriesMarkers(ui.candles,[]);
+  if(on.ema){ui.fast=line('#ff9800');ui.slow=line('#5b8cff')}
+  if(on.bb){ui.bu=line('#26c6da',0,{lineWidth:1});ui.bm=line('#26c6da',0,{lineWidth:1,lineStyle:2});ui.bl=line('#26c6da',0,{lineWidth:1})}
+  let pane=1;
+  if(on.rsi){
+    ui.rsi=line('#b388ff',pane++,{lastValueVisible:true,autoscaleInfoProvider:()=>({priceRange:{minValue:10,maxValue:90}}),priceFormat:{type:'price',precision:0,minMove:1}});
+    for(const p of [70,30])ui.rsi.createPriceLine({price:p,color:'#787b86',lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''});
+  }
+  if(on.macd){ui.mh=chart.addSeries(L.HistogramSeries,{...quiet},pane);ui.mm=line('#5b8cff',pane);ui.ms=line('#ff9800',pane)}
+  chart.panes().forEach((p,i)=>p.setStretchFactor(i?1:3.6));
+  chart.subscribeCrosshairMove(e=>{if(ui){ui.hover=e.point?e.time:null;legend()}});
+}
+function paint(d){
+  if(!ui)return;
+  const c=d.map(p=>p.c),set=(s,v)=>s?.setData(d.map((p,i)=>v[i]===null||v[i]===undefined?{time:p.t}:{time:p.t,value:v[i]}));
+  const bars=d.map(p=>ui.sty==='line'?{time:p.t,value:p.c}:{time:p.t,open:p.o,high:p.h,low:p.l,close:p.c});
+  // In a round, leave room for the minutes still to come.
+  if(d.length&&view?.round)for(let t=d.at(-1).t+view.b;t<view.to;t+=view.b)bars.push({time:t});
+  ui.candles.setData(bars);
+  ui.vol?.setData(d.map(p=>({time:p.t,value:p.v,color:p.c>=p.o?'#08998180':'#f2364580'})));
+  if(ui.fast){set(ui.fast,ema(c,9));set(ui.slow,ema(c,21))}
+  if(ui.bu){const b=bands(c);set(ui.bu,b.map(x=>x&&x.u));set(ui.bm,b.map(x=>x&&x.m));set(ui.bl,b.map(x=>x&&x.l))}
+  if(ui.rsi)set(ui.rsi,rsi(c));
+  if(ui.mh){const m=macd(c);set(ui.mm,m.map(x=>x&&x.m));set(ui.ms,m.map(x=>x&&x.s));ui.mh.setData(d.map((p,i)=>m[i]?{time:p.t,value:m[i].h,color:m[i].h>=0?UP:DOWN}:{time:p.t}))}
+}
+function legend(){
+  const p=pts.find(p=>p.t===ui?.hover)??pts.at(-1);if(!p||!view){$('read').textContent='';return}
+  const names={60:'1 min',1800:'30 min',14400:'4 hour',43200:'12 hour'};
+  const keys=[on.ema&&'EMA 9 orange, 21 blue',on.rsi&&'RSI purple'].filter(Boolean).join(' · ');
+  $('read').textContent=names[view.b]+(ui?.sty==='line'?' steps':' candles')+' · O '+usd(p.o)+' H '+usd(p.h)+' L '+usd(p.l)+' C '+usd(p.c)+(keys?' · '+keys:'');
+}
+function signals(){
+  const c=pts.map(p=>p.c),f=ema(c,9).at(-1),s=ema(c,21).at(-1),x=rsi(c).at(-1),m=macd(c).at(-1);
+  if([f,s,x,m].some(v=>v===null||v===undefined)){$('signals').hidden=true;return}
+  const dir=v=>v>0?'up':v<0?'down':'flat',word={up:'▲ Up',down:'▼ Down',flat:'Flat'};
+  const votes=[['Trend (EMA 9 vs 21)',dir(f-s),''],['Strength (RSI 14)',dir(x-50),' · '+Math.round(x)+(x>=70?' overbought':x<=30?' oversold':'')],['Momentum (MACD)',dir(m.h),'']];
+  const u=votes.filter(v=>v[1]==='up').length,d=votes.filter(v=>v[1]==='down').length;
+  $('overall').textContent='Indicators: '+(u>d?'▲ '+u+' of 3 point up':d>u?'▼ '+d+' of 3 point down':'mixed');
+  $('overall').className=u>d?'sup':d>u?'sdown':'sflat';
+  $('votes').replaceChildren(...votes.map(([n,k,extra])=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('strong');a.textContent=n;b.textContent=word[k]+extra;b.className='s'+k;li.append(a,b);return li}));
+  $('signals').hidden=false;
+}
+function zoom(){
+  if(!ui||!pts.length)return;
+  let i=pts.findIndex(p=>p.t>=view.from);if(i<0)i=0;
+  ui.chart.timeScale().setVisibleLogicalRange({from:i-.5,to:i+(view.to-pts[i].t)/view.b+.5});
+}
+function draw(){
+  if(!view)return;
+  if(!ui||ui.sty!==style[kind()])build();
+  legend();signals();
+  if(!ui)return;
+  paint(pts);
+  if(ui.startLine)ui.candles.removePriceLine(ui.startLine);
+  ui.startLine=ui.candles.createPriceLine({price:view.start,color:view.price>=view.start?'#2fc79b':'#ff6b76',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Start'});
+  ui.marks.setMarkers(view.round&&pts.some(p=>p.t===view.round)?[{time:view.round,position:'aboveBar',color:'#ffffff',shape:'arrowDown',text:'Round start'}]:[]);
+  // Keep the person's own zoom while the same view refreshes.
+  if(ui.key!==shown){ui.key=shown;ui.candles.priceScale().applyOptions({autoScale:true});zoom()}
+}
+function tools(){
+  document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',on[b.dataset.i]));
+  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',style[kind()]===b.dataset.s));
+}
+$('tools').onclick=e=>{
+  const {i,s}=e.target.dataset;
+  if(e.target.id==='reset'){if(ui){ui.candles.priceScale().applyOptions({autoScale:true});zoom()}return}
+  if(!i&&!s)return;
+  if(i)on[i]=!on[i];else style[kind()]=s;
+  save('chart',JSON.stringify({style,picks}));
+  const keep=ui?.key&&ui.chart.timeScale().getVisibleLogicalRange();
+  build();draw();
+  if(ui&&keep)ui.chart.timeScale().setVisibleLogicalRange(keep);
+};
+tools();
 let last=0, start=roundStart();
 function tick(){
   const round=!!R[cur].round, st=roundStart(), left=Math.max(0,Math.ceil(st+Q-now()));
   $('round').hidden=!round;
-  $('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left in this round';
+  $('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); $('left').hidden=$('beat').hidden=!round;
   // Wait 5 seconds so the last minute's price is complete.
   if(alerts&&now()>=rung+Q+5){rung=st;announce(st)}
   if(document.hidden)return;
@@ -198,16 +373,15 @@ function pick(){
   document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===cur));
   document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===asset));
   $('name').textContent=a.name+' price in US dollars';$('note').textContent=a.note||'';
-  $('kalshi').hidden=!a.kalshi;
+  $('kalshi').hidden=!a.kalshi;on=picks[style[kind()]];tools();
   if(a.kalshi){$('kalshi').href='https://kalshi.com/markets/'+a.kalshi;$('kalshi').textContent='Open '+a.name+' on Kalshi'}
   clear();$('verdict').textContent='Loading…';$('status').textContent='';
   go();tick();
 }
 $('ranges').onclick=e=>{const r=e.target.dataset.r;if(r){cur=r;save('range',r);pick()}};
 $('assets').onclick=e=>{const a=e.target.dataset.a;if(a){asset=a;save('asset',a);pick()}};
-new ResizeObserver(draw).observe($('chart'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();awake()}});
-pick();setInterval(tick,1000);
+pick();setInterval(tick,1000);setInterval(live,2000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.warn);
 }
 </script></body></html>
