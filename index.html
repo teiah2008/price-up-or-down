@@ -4,19 +4,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Up or down"><meta name="theme-color" content="#3a4048">
+<meta name="apple-mobile-web-app-title" content="Up or down"><meta name="theme-color" content="#000000">
 <title>Price up or down</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:#3a4048;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .4s}
-body.up{background:#0b5d3b}body.down{background:#96271f}
+body[data-bg=black]{background:#000}body[data-bg=blue]{background:#0a1f4d}
+body[data-bg=color].up{background:#0b5d3b}body[data-bg=color].down{background:#96271f}
+body:not([data-bg=color]).up #verdict{color:#2fc79b}body:not([data-bg=color]).down #verdict{color:#ff6b76}
 main{max-width:900px;margin:auto;padding:24px 20px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
 h1{font-size:18px;margin:0;font-weight:600}
 #verdict{font-size:clamp(44px,12vw,104px);line-height:1;font-weight:800;margin:0}
 #stats{display:flex;flex-wrap:wrap;gap:10px 28px;font-variant-numeric:tabular-nums}
 #stats small{display:block;font-size:14px}#stats b{display:block;font-size:clamp(23px,5vw,38px);line-height:1.2}#stats [hidden]{display:none}
 #change{font-size:16px}#left{margin-left:auto}
-#tools button[data-s][aria-pressed=true]{background:#d1d4dc;border-color:#d1d4dc;color:#131722}
 nav{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #ffffff80;background:none;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#111}
@@ -29,6 +30,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #chart{height:380px}#chart.tall{height:480px}#chart.taller{height:570px}
 #tools{padding:8px 10px 6px;gap:6px}#tools button{font-size:14px;padding:0 12px;border-color:#434651;color:#d1d4dc}
 #tools button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+[hidden]{display:none!important}
+#modes button{flex:1;font-weight:600}
+#flow{background:#131722;border-radius:12px;padding:10px 0 12px;overflow:hidden}
+#flow canvas{display:block;width:100%;height:360px}
+#windows{padding:10px 10px 0;gap:6px}#windows button{font-size:14px;padding:0 12px;border-color:#434651;color:#d1d4dc}
+#windows button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+#press{padding:12px 12px 0;font-size:14px;color:#d1d4dc;font-variant-numeric:tabular-nums}
+#sums{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#bar{height:8px;border-radius:4px;background:#f23645;overflow:hidden;margin:6px 0}#bar div{height:100%;width:50%;background:#089981;transition:width .4s}
 #signals{background:#131722;border-radius:12px;padding:14px 16px}
 #signals h2{font-size:18px;margin:0 0 6px}#signals ul{list-style:none;margin:0;padding:0}
 #signals li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #2a2e39}
@@ -45,18 +55,23 @@ footer{font-size:14px;margin-top:auto}
 <div id="stats"><div id="beat" hidden><small>Round start</small><b id="startprice"></b></div>
 <div><small>Now</small><b id="price"></b><div id="change"></div></div>
 <div id="left" hidden><small>Time left</small><b id="clock"></b></div></div>
+<nav id="modes" aria-label="Chart type"><button data-m="moving">Moving chart</button><button data-m="regular">Regular chart</button></nav>
 <nav id="ranges" aria-label="Time range">
 <button data-r="15m">15 min</button><button data-r="1h">1 hour</button><button data-r="24h">24 hours</button><button data-r="7d">7 days</button><button data-r="30d">30 days</button>
 </nav>
 <button id="alert" aria-pressed="false">Alert me every new round</button>
 <div id="news" role="alert"></div>
+<div id="flow" hidden><canvas id="tape" role="img" aria-label="Live price line that moves with every trade"></canvas>
+<nav id="windows" aria-label="Moving chart length"><button data-w="60">1 min</button><button data-w="300">5 min</button><button data-w="0">Whole round</button></nav>
+<div id="press"><div id="sums"><span id="buys" class="sup"></span><span id="sells" class="sdown"></span></div><div id="bar"><div></div></div><span id="feed"></span></div></div>
 <div id="panel"><div id="read"></div>
 <div id="chart" role="img" aria-label="Candle chart. Green candles closed higher, red candles closed lower."></div>
-<nav id="tools" aria-label="Chart style and indicators"><button data-s="line">Line</button><button data-s="candles">Candles</button><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button><button id="reset">Reset zoom</button></nav></div>
+<nav id="tools" aria-label="Indicators"><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button><button id="reset">Reset zoom</button></nav></div>
 <section id="signals" hidden><h2 id="overall"></h2><ul id="votes"></ul><p>Indicators only describe recent moves and are often wrong. This is not financial advice.</p></section>
 <div id="range"></div>
 <div id="round" hidden><span id="target"></span></div>
 <a id="kalshi" href="https://kalshi.com/markets/kxbtc15m" target="_blank" rel="noopener">Open Bitcoin on Kalshi</a>
+<nav id="grounds" aria-label="Background"><button data-b="black">Black</button><button data-b="blue">Blue</button><button data-b="color">Green / red</button></nav>
 <footer><div id="note"></div><div id="status"></div>Shows what the price has already done. It does not predict what comes next.</footer>
 </main><script src="lightweight-charts.js"></script>
 <script>
@@ -75,7 +90,8 @@ let cur='15m', asset='btc', shown='', busy=false, seq=0, pts=[], view=null, ui=n
 const LEAD=1800; // the 15-minute view also shows the 30 minutes before the round
 const recall=(k,o,d)=>{try{const v=localStorage.getItem(k);return Object.hasOwn(o,v)?v:d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-cur=recall('range',R,cur);asset=recall('asset',A,asset);
+let mode=recall('mode',{moving:1,regular:1},'moving');
+if(mode==='regular')cur=recall('range',R,cur);asset=recall('asset',A,asset);
 const now=()=>Date.now()/1000, roundStart=()=>Math.floor(now()/Q)*Q;
 const key=()=>asset+cur+(R[cur].round?roundStart():'');
 const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -176,21 +192,25 @@ function show(a,r,name,k){
   document.title=(dir==='up'?'▲ ':dir==='down'?'▼ ':'')+usd(b)+' '+a.name;
   draw();
 }
+function apply(a,r,k,at,p){
+  const t=Math.floor(at/view.b)*view.b,z=pts.at(-1);
+  if(t<z.t)return;
+  if(t===z.t)Object.assign(z,{c:p,h:Math.max(z.h,p),l:Math.min(z.l,p)});
+  else pts=group([...pts,{t,o:z.c,h:Math.max(z.c,p),l:Math.min(z.c,p),c:p,v:0}],view.b);
+  view.price=p;view.lo=Math.min(view.lo,p);view.hi=Math.max(view.hi,p);
+  show(a,r,source,k);
+}
 // Between full refreshes, move the newest candle with the live price every 2 seconds.
 let asking=false;
 async function live(){
   const k=key(),id=seq,a=A[asset],r=R[cur];
-  if(asking||busy||document.hidden||!r.round||source!=='Coinbase'||shown!==k||!view)return;
+  if(asking||busy||document.hidden||!r.round||source!=='Coinbase'||shown!==k||!view||(streaming()&&!a.mid))return;
   asking=true;
   try{
     const q=await quote(a);
     if(id!==seq||shown!==k||key()!==k)return;
-    const t=Math.floor(q.t/view.b)*view.b,z=pts.at(-1),p=q.p;
-    if(t<z.t)return;
-    if(t===z.t)Object.assign(z,{c:p,h:Math.max(z.h,p),l:Math.min(z.l,p)});
-    else pts=group([...pts,{t,o:z.c,h:Math.max(z.c,p),l:Math.min(z.c,p),c:p,v:0}],view.b);
-    view.price=p;view.lo=Math.min(view.lo,p);view.hi=Math.max(view.hi,p);
-    show(a,r,source,k);
+    if(mode==='moving')point(q.p);
+    apply(a,r,k,q.t,q.p);
   }catch(e){console.warn('live',e)}finally{asking=false}
 }
 // ---- Indicators. Each returns one value per candle, or null until there is enough history.
@@ -218,19 +238,11 @@ function macd(v){
 }
 // ---- Chart
 const UP='#089981',DOWN='#f23645';
-// Rounds open as a clean line, longer views as candles. Each style remembers its own indicators.
-let style={round:'line',long:'candles'}, picks={line:{ema:false,bb:false,vol:false,rsi:false,macd:false},candles:{ema:true,bb:false,vol:true,rsi:true,macd:false}};
-try{
-  const o=JSON.parse(localStorage.getItem('chart'));
-  for(const k in style)if(Object.hasOwn(picks,o?.style?.[k]))style[k]=o.style[k];
-  for(const k in picks)for(const i in picks[k])if(typeof o?.picks?.[k]?.[i]==='boolean')picks[k][i]=o.picks[k][i];
-}catch{}
-const kind=()=>R[cur].round?'round':'long';
-let on=picks[style[kind()]];
+let on={ema:true,bb:false,vol:true,rsi:true,macd:false};
+try{const o=JSON.parse(localStorage.getItem('chart'))?.picks?.candles;for(const k in on)if(typeof o?.[k]==='boolean')on[k]=o[k]}catch{}
 const time=(t,o)=>new Date(t*1000).toLocaleString([],o);
 function build(){
   if(ui){ui.chart.remove();ui=null}
-  const sty=style[kind()];on=picks[sty];tools();
   if(!window.LightweightCharts)return;
   const L=LightweightCharts,extra=on.rsi+on.macd;
   $('chart').className=['','tall','taller'][extra];
@@ -242,10 +254,9 @@ function build(){
     timeScale:{borderColor:'#2a2e39',timeVisible:true,secondsVisible:false,rightOffset:2,minBarSpacing:1,
       tickMarkFormatter:(t,k)=>k<=2?time(t,{month:'short',day:'numeric'}):time(t,{hour:'numeric',minute:'2-digit'})}});
   const quiet={lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false},line=(color,pane=0,o={})=>chart.addSeries(L.LineSeries,{color,lineWidth:2,...quiet,...o},pane);
-  ui={chart,key:'',sty};
+  ui={chart,key:''};
   if(on.vol){ui.vol=chart.addSeries(L.HistogramSeries,{priceScaleId:'vol',priceFormat:{type:'volume'},...quiet},0);chart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}})}
-  ui.candles=sty==='line'?chart.addSeries(L.AreaSeries,{lineColor:'#4d9fff',topColor:'#2f6fe0a0',bottomColor:'#2f6fe010',lineWidth:3,lineType:L.LineType.Curved,priceLineVisible:false},0)
-    :chart.addSeries(L.CandlestickSeries,{upColor:UP,downColor:DOWN,wickUpColor:UP,wickDownColor:DOWN,borderVisible:false},0);
+  ui.candles=chart.addSeries(L.CandlestickSeries,{upColor:UP,downColor:DOWN,wickUpColor:UP,wickDownColor:DOWN,borderVisible:false},0);
   ui.candles.priceScale().applyOptions({scaleMargins:{top:.08,bottom:on.vol?.22:.08}});
   ui.marks=L.createSeriesMarkers(ui.candles,[]);
   if(on.ema){ui.fast=line('#ff9800');ui.slow=line('#5b8cff')}
@@ -262,7 +273,7 @@ function build(){
 function paint(d){
   if(!ui)return;
   const c=d.map(p=>p.c),set=(s,v)=>s?.setData(d.map((p,i)=>v[i]===null||v[i]===undefined?{time:p.t}:{time:p.t,value:v[i]}));
-  const bars=d.map(p=>ui.sty==='line'?{time:p.t,value:p.c}:{time:p.t,open:p.o,high:p.h,low:p.l,close:p.c});
+  const bars=d.map(p=>({time:p.t,open:p.o,high:p.h,low:p.l,close:p.c}));
   // In a round, leave room for the minutes still to come.
   if(d.length&&view?.round)for(let t=d.at(-1).t+view.b;t<view.to;t+=view.b)bars.push({time:t});
   ui.candles.setData(bars);
@@ -276,7 +287,7 @@ function legend(){
   const p=pts.find(p=>p.t===ui?.hover)??pts.at(-1);if(!p||!view){$('read').textContent='';return}
   const names={60:'1 min',1800:'30 min',14400:'4 hour',43200:'12 hour'};
   const keys=[on.ema&&'EMA 9 orange, 21 blue',on.rsi&&'RSI purple'].filter(Boolean).join(' · ');
-  $('read').textContent=names[view.b]+(ui?.sty==='line'?' steps':' candles')+' · O '+usd(p.o)+' H '+usd(p.h)+' L '+usd(p.l)+' C '+usd(p.c)+(keys?' · '+keys:'');
+  $('read').textContent=names[view.b]+' candles · O '+usd(p.o)+' H '+usd(p.h)+' L '+usd(p.l)+' C '+usd(p.c)+(keys?' · '+keys:'');
 }
 function signals(){
   const c=pts.map(p=>p.c),f=ema(c,9).at(-1),s=ema(c,21).at(-1),x=rsi(c).at(-1),m=macd(c).at(-1);
@@ -296,8 +307,10 @@ function zoom(){
 }
 function draw(){
   if(!view)return;
-  if(!ui||ui.sty!==style[kind()])build();
-  legend();signals();
+  signals();
+  if(mode==='moving')return;
+  if(!ui)build();
+  legend();
   if(!ui)return;
   paint(pts);
   if(ui.startLine)ui.candles.removePriceLine(ui.startLine);
@@ -308,19 +321,122 @@ function draw(){
 }
 function tools(){
   document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',on[b.dataset.i]));
-  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',style[kind()]===b.dataset.s));
 }
 $('tools').onclick=e=>{
-  const {i,s}=e.target.dataset;
+  const {i}=e.target.dataset;
   if(e.target.id==='reset'){if(ui){ui.candles.priceScale().applyOptions({autoScale:true});zoom()}return}
-  if(!i&&!s)return;
-  if(i)on[i]=!on[i];else style[kind()]=s;
-  save('chart',JSON.stringify({style,picks}));
+  if(!i)return;
+  on[i]=!on[i];tools();
+  save('chart',JSON.stringify({picks:{candles:on}}));
   const keep=ui?.key&&ui.chart.timeScale().getVisibleLogicalRange();
   build();draw();
   if(ui&&keep)ui.chart.timeScale().setVisibleLogicalRange(keep);
 };
 tools();
+// ---- Moving chart: every buy and sell on Coinbase, as it happens
+const WINDOWS={60:1,300:1,0:1};
+let win=recall('window',WINDOWS,'60'),ws=null,wsFor='',retry=0,line=[],trades=[],floats=[],best=null,fresh=null,since=0,ease=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const streaming=()=>!!ws&&ws.readyState===1&&wsFor===asset&&mode==='moving';
+const money=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e4?'$'+(n/1e3).toFixed(0)+'K':n>=100?'$'+Math.round(n).toLocaleString('en-US'):'$'+n.toFixed(2);
+function point(p){
+  const t=now(),z=line.at(-1);
+  if(z&&t-z.t<.2&&line.length>1&&z.t-line.at(-2).t<.2)Object.assign(z,{t,p});else line.push({t,p});
+  if(line.length>200&&line[0].t<t-960)line.splice(0,100);
+}
+function wipe(){line=[];trades=[];floats=[];best=fresh=ease=null;since=now()}
+function stream(){
+  const want=mode==='moving'&&!document.hidden;
+  if(ws&&(!want||wsFor!==asset)){const old=ws;ws=null;old.onclose=null;old.close();wipe()}
+  if(!want||ws||Date.now()<retry)return;
+  const mine=ws=new WebSocket('wss://ws-feed.exchange.coinbase.com');wsFor=asset;
+  mine.onopen=()=>{wipe();since=now();mine.send(JSON.stringify({type:'subscribe',product_ids:[A[wsFor].cb],channels:['matches','heartbeat']}))};
+  mine.onmessage=e=>{
+    if(ws!==mine)return;
+    mine.seen=Date.now();
+    let m;try{m=JSON.parse(e.data)}catch{return}
+    if(m.type!=='match')return;
+    // Coinbase names the side of the waiting order, so a waiting seller means someone just bought.
+    const p=+m.price,d={t:now(),usd:p*m.size,buy:m.side==='sell'};
+    if(!(p>0))return;
+    trades.push(d);if(!best||d.usd>best.usd)best=d;
+    if(!A[wsFor].mid){point(p);fresh={t:Math.min(now(),Date.parse(m.time)/1000||now()),p}}
+  };
+  mine.onclose=()=>{if(ws===mine){ws=null;retry=Date.now()+3000}};
+}
+function pressure(){
+  if(mode!=='moving')return;
+  if(ws&&Date.now()-(ws.seen||Date.now())>15000)ws.close(); // connection went quiet
+  stream();
+  const t=now();while(trades.length&&trades[0].t<t-60)trades.shift();
+  let b=0,s=0;for(const x of trades)x.buy?b+=x.usd:s+=x.usd;
+  $('buys').textContent='Bought '+money(b);$('sells').textContent='Sold '+money(s);
+  $('bar').firstChild.style.width=(b+s?100*b/(b+s):50)+'%';
+  $('feed').textContent=streaming()?'Last '+Math.min(60,Math.max(1,Math.round(t-since)))+' seconds of trades on Coinbase. Green: someone bought. Red: someone sold. These are not Kalshi bets.':'Connecting to live trades…';
+  if(fresh&&!busy&&view&&shown===key()){const q=fresh;fresh=null;apply(A[asset],R[cur],shown,q.t,q.p)}
+}
+function float(){
+  if(mode!=='moving'||calm.matches||document.hidden||!best)return;
+  floats.push({...best,born:performance.now(),x:Math.random()});best=null;
+  if(floats.length>9)floats.shift();
+}
+function frame(){
+  requestAnimationFrame(frame);
+  if(mode!=='moving'||document.hidden)return;
+  const c=$('tape'),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,3);
+  if(!w)return;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.font='12px system-ui,sans-serif';g.textBaseline='middle';
+  if(!view||!pts.length)return;
+  const W=w-74,H=h-24,n=now(),len=+win,t0=len?n-len:view.round,t1=len?n+len*.1:view.to,X=t=>(t-t0)/(t1-t0)*W;
+  // Older minutes come from candles, then the live trades take over.
+  const cut=line.length?line[0].t:n,old=[];
+  for(const p of pts)if(p.t+60<cut)old.push({t:p.t+60,p:p.c});
+  let all=[...old,...line];
+  if(!len)all=[{t:view.round,p:view.start},...all.filter(p=>p.t>view.round)];
+  const goal=line.at(-1)?.p??view.price;
+  ease??={p:goal,lo:null,hi:null};ease.p+=calm.matches?goal-ease.p:(goal-ease.p)*.2;
+  let first=all.findIndex(p=>p.t>=t0);if(first<0)first=all.length;first=Math.max(0,first-1);
+  const seen=all.slice(first);seen.push({t:n,p:ease.p});
+  let lo=Infinity,hi=-Infinity;for(const p of seen){lo=Math.min(lo,p.p);hi=Math.max(hi,p.p)}
+  const least=goal*.00012;if(hi-lo<least){const m=(hi+lo)/2;lo=m-least/2;hi=m+least/2}
+  const size=hi-lo;
+  // Show the starting price when it is close enough not to flatten the line.
+  if(view.start<lo&&lo-view.start<size*1.5)lo=view.start;if(view.start>hi&&view.start-hi<size*1.5)hi=view.start;
+  const pad=(hi-lo)*.14;lo-=pad;hi+=pad;
+  if(ease.lo===null||calm.matches){ease.lo=lo;ease.hi=hi}else{ease.lo+=(lo-ease.lo)*.12;ease.hi+=(hi-ease.hi)*.12}
+  const Y=v=>(ease.hi-v)/(ease.hi-ease.lo)*(H-12)+6,raw=(ease.hi-ease.lo)/5,m=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(k=>k*m).find(k=>k>=raw);
+  const y=Y(ease.p),up=ease.p>=view.start,tone=up?'#2fc79b':'#ff6b76',sy=Math.max(9,Math.min(H-9,Y(view.start)));
+  for(let v=Math.ceil(ease.lo/step)*step;v<ease.hi;v+=step){const q=Y(v);g.fillStyle='#232936';g.fillRect(0,q,W,1);if(Math.abs(q-y)>18&&Math.abs(q-sy)>18){g.fillStyle='#9aa0ad';g.fillText(v.toFixed(2),W+8,q)}}
+  g.fillStyle='#9aa0ad';g.textAlign='center';
+  const gap=len===60?15:len===300?60:300;
+  for(let t=Math.ceil(t0/gap)*gap;t<t1;t+=gap){const q=X(t);if(q>30&&q<W-24)g.fillText(time(t,{hour:'numeric',minute:'2-digit',...(gap<60?{second:'2-digit'}:{})}).replace(/ [AP]M$/i,''),q,H+13)}
+  g.textAlign='left';
+  g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
+  const path=()=>{g.beginPath();g.moveTo(X(seen[0].t),Y(seen[0].p));for(let i=1;i<seen.length-1;i++){const a=seen[i],b=seen[i+1];g.quadraticCurveTo(X(a.t),Y(a.p),(X(a.t)+X(b.t))/2,(Y(a.p)+Y(b.p))/2)}g.lineTo(X(n),y)};
+  const fill=g.createLinearGradient(0,0,0,H);fill.addColorStop(0,'#2f6fe0a0');fill.addColorStop(1,'#2f6fe008');
+  path();g.lineTo(X(n),H);g.lineTo(X(seen[0].t),H);g.closePath();g.fillStyle=fill;g.fill();
+  path();g.strokeStyle='#4d9fff';g.lineWidth=3;g.lineJoin='round';g.stroke();
+  g.strokeStyle=tone;g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();g.moveTo(0,sy);g.lineTo(W,sy);g.stroke();g.setLineDash([]);
+  // Real trades float up the left side.
+  const p1=performance.now();floats=floats.filter(f=>p1-f.born<2800);
+  g.font='600 14px system-ui,sans-serif';
+  for(const f of floats){const k=(p1-f.born)/2800;g.globalAlpha=Math.min(1,k*8,(1-k)*3);g.fillStyle=f.buy?'#2fc79b':'#ff6b76';g.fillText((f.buy?'+':'−')+money(f.usd),10+f.x*26,H-14-k*H*.55)}
+  g.globalAlpha=1;g.restore();
+  const beat=calm.matches?0:(p1%1400)/1400;
+  g.globalAlpha=.45*(1-beat);g.fillStyle=tone;g.beginPath();g.arc(X(n),y,6+beat*12,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(X(n),y,5,0,7);g.fill();
+  g.font='600 12px system-ui,sans-serif';
+  const tag=(at,text,back,ink)=>{g.fillStyle=back;g.beginPath();g.roundRect(W+2,at-10,70,20,4);g.fill();g.fillStyle=ink;g.fillText(text,W+7,at)};
+  if(Math.abs(sy-y)>20)tag(sy,view.start.toFixed(2),'#d1d4dc','#131722');
+  tag(y,ease.p.toFixed(2),tone,'#0b0e14');
+  g.fillStyle='#d1d4dc';g.textAlign='right';g.fillText('Round start'+(Y(view.start)<0?' (above)':Y(view.start)>H?' (below)':''),W-6,sy<24?sy+13:sy-11);g.textAlign='left';
+}
+const press=(k,v)=>document.querySelectorAll('[data-'+k+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
+$('windows').onclick=e=>{const v=e.target.dataset.w;if(v){win=v;ease=null;save('window',v);press('w',v)}};
+$('modes').onclick=e=>{const v=e.target.dataset.m;if(v&&v!==mode){mode=v;save('mode',v);cur=v==='moving'?'15m':recall('range',R,'15m');pick()}};
+function ground(v){document.body.dataset.bg=v;press('b',v);document.querySelector('meta[name=theme-color]').content={black:'#000000',blue:'#0a1f4d',color:'#0b5d3b'}[v]}
+$('grounds').onclick=e=>{const v=e.target.dataset.b;if(v){save('ground',v);ground(v)}};
+ground(recall('ground',{black:1,blue:1,color:1},'black'));press('w',win);
 let last=0, start=roundStart();
 function tick(){
   const round=!!R[cur].round, st=roundStart(), left=Math.max(0,Math.ceil(st+Q-now()));
@@ -372,16 +488,18 @@ function pick(){
   const a=A[asset];
   document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===cur));
   document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===asset));
+  press('m',mode);$('ranges').hidden=$('panel').hidden=mode==='moving';$('flow').hidden=mode!=='moving';
+  wipe();stream();
   $('name').textContent=a.name+' price in US dollars';$('note').textContent=a.note||'';
-  $('kalshi').hidden=!a.kalshi;on=picks[style[kind()]];tools();
+  $('kalshi').hidden=!a.kalshi;
   if(a.kalshi){$('kalshi').href='https://kalshi.com/markets/'+a.kalshi;$('kalshi').textContent='Open '+a.name+' on Kalshi'}
   clear();$('verdict').textContent='Loading…';$('status').textContent='';
   go();tick();
 }
 $('ranges').onclick=e=>{const r=e.target.dataset.r;if(r){cur=r;save('range',r);pick()}};
 $('assets').onclick=e=>{const a=e.target.dataset.a;if(a){asset=a;save('asset',a);pick()}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();awake()}});
-pick();setInterval(tick,1000);setInterval(live,2000);
+document.addEventListener('visibilitychange',()=>{stream();if(!document.hidden){go();awake()}});
+pick();setInterval(tick,1000);setInterval(live,2000);setInterval(pressure,500);setInterval(float,380);requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.warn);
 }
 </script></body></html>
