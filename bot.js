@@ -18,6 +18,18 @@ function signals(d,rule){
 // Profit of a trade as a fraction of the money put in. Fees are paid on the way in and the way out.
 const gain=(side,entry,exit,fee)=>side*(exit-entry)/entry-fee*(1+exit/entry);
 // Should an open trade close at this price?
-const verdict=(t,price,o)=>{const m=t.side*(price-t.entry)/t.entry;return m>=o.tp?'profit':m<=-o.sl?'loss':''};
-root.Bot={signals,gain,verdict,ema,rsi,bands};
+// Once a trade has been halfway to its target it is locked: from then on it closes at break-even instead of a loss.
+const verdict=(t,price,o)=>{const m=t.side*(price-t.entry)/t.entry;return m>=o.tp?'profit':t.lock&&m<=0?'even':m<=-o.sl?'loss':''};
+const halfway=(t,price,o)=>t.side*(price-t.entry)/t.entry>=o.tp/2;
+// Kalshi practice: estimated chance (0-1) that the round ends up, from the move so far, the time left and how jumpy the price is.
+const KALSHI={min:.7,max:.95,tp:.1,sl:.2,spread:.01,last:180,first:60,cool:120};
+function odds(price,beat,left,vol){
+  const z=Math.log(price/beat)/(Math.max(vol,1e-5)*Math.sqrt(Math.max(left,1)/60)),t=1/(1+.2316419*Math.abs(z)),
+    q=Math.exp(-z*z/2)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))))/2.50662827;
+  return Math.min(.995,Math.max(.005,z>0?1-q:q));
+}
+const kalshiSide=(up,o=KALSHI)=>up>=o.min&&up<=o.max?1:1-up>=o.min&&1-up<=o.max?-1:0;
+const kalshiFee=p=>.07*p*(1-p); // per $1 contract, each time you buy or sell early
+const kalshiVerdict=(t,bid,side,o=KALSHI)=>{const m=bid-t.entry;return m>=o.tp?'profit':t.lock&&m<=0?'even':m<=-o.sl?'loss':side===-t.side?'turn':''};
+root.Bot={signals,gain,verdict,halfway,KALSHI,odds,kalshiSide,kalshiFee,kalshiVerdict,ema,rsi,bands};
 })(typeof module==='object'?module.exports:self);
