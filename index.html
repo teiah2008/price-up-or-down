@@ -22,6 +22,15 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #ffffff80;background:none;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#111}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#bot{background:#131722;border-radius:12px;padding:16px}
+#bot h2{font-size:20px;margin:0}#bot p{margin:4px 0 12px;font-size:14px;color:#b2b5be}
+#run{width:100%;font-weight:700;background:#089981;border-color:#089981;min-height:52px}#run[aria-pressed=true]{background:#d92f40;border-color:#d92f40}
+#totals{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 4px;font-variant-numeric:tabular-nums}#totals small{display:block;font-size:13px;color:#b2b5be}#totals b{font-size:21px}
+#bot ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}#bot li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #2a2e39;font-size:15px}
+#bot li small{display:block;color:#b2b5be;font-size:13px}#bot li>:last-child{text-align:right;flex:none}
+#bot h3{font-size:16px;margin:16px 0 6px}#bot summary{cursor:pointer;padding:12px 0;min-height:44px}
+#bot table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#bot th,#bot td{padding:7px 4px;border-top:1px solid #2a2e39;text-align:right;font-weight:400}#bot th:first-child{text-align:left}
+#wipe{font-size:14px;margin-top:10px;border-color:#434651}
 #kalshi{display:block;text-align:center;padding:13px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600;text-decoration:none}
 #kalshi[hidden]{display:none}
 #kalshi:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -68,12 +77,24 @@ footer{font-size:14px;margin-top:auto}
 <div id="chart" role="img" aria-label="Candle chart. Green candles closed higher, red candles closed lower."></div>
 <nav id="tools" aria-label="Indicators"><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button><button id="reset">Reset zoom</button></nav></div>
 <section id="signals" hidden><h2 id="overall"></h2><ul id="votes"></ul><p>Indicators only describe recent moves and are often wrong. This is not financial advice.</p></section>
+<section id="bot"><h2>Practice bot</h2>
+<p>Pretend money only. It trades Bitcoin, Ethereum and gold at real prices, $1,000 each time. It takes profit at +0.2% and gets out at −0.4%.</p>
+<button id="run" aria-pressed="false">Run bot</button>
+<div id="totals"><div><small>Before fees</small><b id="gross"></b></div><div><small>After fees</small><b id="net"></b></div><div><small>Right direction</small><b id="hits"></b></div></div>
+<p id="botnote" role="status"></p>
+<ul id="open"></ul>
+<h3>Finished trades</h3><ul id="done"></ul><button id="wipe">Start over</button>
+<details><summary>Test results: this bot lost money, even before fees</summary>
+<p>100 test runs for each market on 10 days of real past prices, $1,000 per trade.</p>
+<table><tr><th>Market</th><th>Right</th><th>No fees</th><th>0.1% fee</th><th>0.5% fee</th></tr><tr><th>Bitcoin</th><td>60%</td><td>−$113</td><td>−$1,363</td><td>−$6,364</td></tr><tr><th>Ethereum</th><td>63%</td><td>−$9</td><td>−$1,327</td><td>−$6,599</td></tr><tr><th>Gold</th><td>54%</td><td>−$25</td><td>−$397</td><td>−$1,885</td></tr></table>
+<p style="margin-top:10px">225 versions were tried and none made money once a 0.1% fee was added. Fees are charged when buying and again when selling. Past results do not predict future ones.</p></details></section>
 <div id="range"></div>
 <div id="round" hidden><span id="target"></span></div>
 <a id="kalshi" href="https://kalshi.com/markets/kxbtc15m" target="_blank" rel="noopener">Open Bitcoin on Kalshi</a>
 <nav id="grounds" aria-label="Background"><button data-b="black">Black</button><button data-b="blue">Blue</button><button data-b="color">Green / red</button></nav>
 <footer><div id="note"></div><div id="status"></div>Shows what the price has already done. It does not predict what comes next.</footer>
 </main><script src="lightweight-charts.js"></script>
+<script src="bot.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), HOUR=3600, Q=900; // Kalshi's rounds run :00, :15, :30, :45
@@ -437,6 +458,61 @@ $('modes').onclick=e=>{const v=e.target.dataset.m;if(v&&v!==mode){mode=v;save('m
 function ground(v){document.body.dataset.bg=v;press('b',v);document.querySelector('meta[name=theme-color]').content={black:'#000000',blue:'#0a1f4d',color:'#0b5d3b'}[v]}
 $('grounds').onclick=e=>{const v=e.target.dataset.b;if(v){save('ground',v);ground(v)}};
 ground(recall('ground',{black:1,blue:1,color:1},'black'));press('w',win);
+// ---- Practice bot. It never touches real money or any account.
+const RULE={tp:.002,sl:.004,hold:240*60},STAKE=1000,FEE=.005;
+let bot={open:{},done:[],n:0,right:0,gross:0,net:0},running=false,botPrice={},botMinute={},botBusy=false,botError=false;
+try{const o=JSON.parse(localStorage.getItem('bot'));if(o&&Array.isArray(o.done)&&['n','right','gross','net'].every(k=>Number.isFinite(o[k])))bot={...bot,...o,open:o.open||{}}}catch{}
+const cash=n=>(n<0?'−':'+')+usd(Math.abs(n)),toneOf=n=>n>0?'sup':n<0?'sdown':'sflat';
+function shut(a,p,why){
+  const t=bot.open[a],gross=STAKE*Bot.gain(t.side,t.entry,p,0),net=STAKE*Bot.gain(t.side,t.entry,p,FEE);
+  delete bot.open[a];bot.n++;if(gross>0)bot.right++;bot.gross+=gross;bot.net+=net;
+  bot.done.unshift({a,side:t.side,entry:t.entry,exit:p,gross,net,why,at:now()});bot.done.length=Math.min(bot.done.length,30);
+}
+async function work(){
+  if(!running||botBusy||document.hidden)return;
+  botBusy=true;let ok=0;
+  await Promise.all(Object.keys(A).map(async a=>{
+    try{
+      const q=await quote(A[a]);if(!running)return;
+      const p=botPrice[a]=q.p,t=bot.open[a],minute=Math.floor(now()/60);ok++;
+      if(t){const v=Bot.verdict(t,p,RULE)||(now()-t.at>RULE.hold?'time':'');if(v)shut(a,p,v);return}
+      if(botMinute[a]===minute||now()%60<4)return; // decide once a minute, when the last candle is complete
+      const d=group((await coinbase(A[a],R['15m'],roundStart())).filter(p=>p.o>0&&p.c>0),60).filter(c=>c.t<minute*60);
+      if(!running||bot.open[a])return;
+      botMinute[a]=minute;
+      const side=Bot.signals(d,'breakout').at(-1);
+      if(side)bot.open[a]={side,entry:p,at:now()};
+    }catch(e){console.warn('bot',a,e)}
+  }));
+  botError=!ok;botBusy=false;save('bot',JSON.stringify(bot));showBot();
+}
+function showBot(){
+  let g=bot.gross,n=bot.net;
+  for(const a in bot.open){const t=bot.open[a],p=botPrice[a]??t.entry;g+=STAKE*Bot.gain(t.side,t.entry,p,0);n+=STAKE*Bot.gain(t.side,t.entry,p,FEE)}
+  const none=!bot.n&&!Object.keys(bot.open).length;
+  for(const [id,v] of [['gross',g],['net',n]]){$(id).textContent=none?'$0.00':cash(v);$(id).className=none?'sflat':toneOf(v)}
+  $('hits').textContent=bot.n?bot.right+' of '+bot.n:'–';
+  $('run').textContent=running?'Stop bot and close all trades':'Run bot';$('run').setAttribute('aria-pressed',running);
+  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. Keep this app open: the bot pauses when you leave.'):Object.keys(bot.open).length?'Paused with trades still open. Tap Run bot to carry on.':'Stopped.')+' "After fees" assumes 0.5% to buy and 0.5% to sell. Yours may differ.';
+  const row=(l,small,v,cls,sub)=>{const li=document.createElement('li'),x=document.createElement('div'),y=document.createElement('div'),s=document.createElement('small'),b=document.createElement('strong');x.textContent=l;s.textContent=small;x.append(s);b.textContent=v;b.className=cls;y.append(b);if(sub){const z=document.createElement('small');z.textContent=sub;y.append(z)}li.append(x,y);return li};
+  const word=s=>s>0?'Buy (up)':'Sell (down)';
+  $('open').replaceChildren(...Object.keys(A).map(a=>{const t=bot.open[a];
+    if(!t)return row(A[a].name,running?'Watching for a breakout…':'No trade',botPrice[a]&&running?usd(botPrice[a]):'–','sflat');
+    const p=botPrice[a]??t.entry,v=STAKE*Bot.gain(t.side,t.entry,p,0);return row(A[a].name+' · '+word(t.side),'In at '+usd(t.entry)+', now '+usd(p),cash(v),toneOf(v),'before fees')}));
+  const why={profit:'took profit',loss:'cut the loss',time:'time ran out',stop:'you stopped it'};
+  $('done').replaceChildren(...(bot.done.length?bot.done.slice(0,10).map(d=>row((A[d.a]?.name??d.a)+' · '+word(d.side)+' · '+(why[d.why]??''),usd(d.entry)+' → '+usd(d.exit)+' · '+time(d.at,{hour:'numeric',minute:'2-digit'}),cash(d.gross),toneOf(d.gross),cash(d.net)+' after fees')):[row('None yet','The bot can take a while to find a trade.','','')]));
+}
+$('run').onclick=()=>{
+  if(running){running=false;for(const a in bot.open)shut(a,botPrice[a]??bot.open[a].entry,'stop');save('bot',JSON.stringify(bot))}
+  else{running=true;botMinute={};work()}
+  showBot();
+};
+let sure=0;
+$('wipe').onclick=()=>{
+  if(Date.now()-sure>4000){sure=Date.now();$('wipe').textContent='Tap again to erase the results';setTimeout(()=>$('wipe').textContent='Start over',4000);return}
+  sure=0;running=false;bot={open:{},done:[],n:0,right:0,gross:0,net:0};save('bot',JSON.stringify(bot));$('wipe').textContent='Start over';showBot();
+};
+showBot();
 let last=0, start=roundStart();
 function tick(){
   const round=!!R[cur].round, st=roundStart(), left=Math.max(0,Math.ceil(st+Q-now()));
@@ -499,7 +575,7 @@ function pick(){
 $('ranges').onclick=e=>{const r=e.target.dataset.r;if(r){cur=r;save('range',r);pick()}};
 $('assets').onclick=e=>{const a=e.target.dataset.a;if(a){asset=a;save('asset',a);pick()}};
 document.addEventListener('visibilitychange',()=>{stream();if(!document.hidden){go();awake()}});
-pick();setInterval(tick,1000);setInterval(live,2000);setInterval(pressure,500);setInterval(float,380);requestAnimationFrame(frame);
+pick();setInterval(tick,1000);setInterval(live,2000);setInterval(work,3000);setInterval(pressure,500);setInterval(float,380);requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.warn);
 }
 </script></body></html>
