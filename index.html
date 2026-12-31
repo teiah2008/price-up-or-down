@@ -133,7 +133,7 @@ footer{font-size:14px;margin-top:auto}
 <table><tr><th>How sure the bots were</th><th>Games</th><th>Won</th><th>Result per $1, after fees</th></tr><tr><th>Every pick</th><td>691</td><td>62%</td><td>−6.0¢</td></tr><tr><th>60% or more</th><td>390</td><td>67%</td><td>−6.7¢</td></tr><tr><th>70% or more</th><td>161</td><td>75%</td><td>−5.0¢</td></tr><tr><th>80% or more</th><td>39</td><td>87%</td><td>+1.2¢</td></tr></table>
 <p>Likely winners cost more, so winning often is not the same as making money. 39 games is too few to trust.</p>
 <table><tr><th>Best 3 a day by payout</th><th>Won</th><th>$1 paid</th><th>Result per $1, after fees</th></tr><tr><th>Safer</th><td>76%</td><td>$1.33</td><td>−2.2¢</td></tr><tr><th>Bigger payout</th><td>49%</td><td>$1.88</td><td>−13.4¢</td></tr><tr><th>Risky, pays most</th><td>33%</td><td>$2.85</td><td>−11.5¢</td></tr></table>
-<p>Package results multiply the single-game prices from 40 to 43 past days. Kalshi's own combo prices may be different.</p></details></section>
+<p>Package results multiply the single-game prices from 37 to 43 past days. Kalshi's own combo prices may be different.</p></details></section>
 <footer><div id="note"></div><div id="status"></div>Shows what the price has already done. It does not predict what comes next.</footer>
 <p id="care">Picks are estimates and can lose. Only bet what you can afford to lose. If betting stops being fun, call 1-800-GAMBLER (US).</p>
 </main><script src="lightweight-charts.js"></script>
@@ -697,8 +697,8 @@ showBot();
 // ---- Sports picks ----
 {
   const SIDES={prices:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},VW={one:1,pack:1},PY={any:.97,big:.6,risk:.4},BET=.5;
-  // [name, teams, highest price per team, how often it won and result per $1 after fees on 40-43 past days]
-  const PACKS=[['Safer pair',2,.97,60,-7],['Safer three',3,.97,47,-3],['Four teams',4,.97,27,-30],['Five teams',5,.97,18,-44],['Risky pair',2,.6,28,-20],['Risky three',3,.6,16,-19]];
+  // [name, teams, highest price per team, how often it won and result per $1 after fees on 37-43 past days, highest price of the one extra risky team]
+  const PACKS=[['1 safe + 1 risky',1,.97,30,-6,.4],['2 safe + 1 risky',2,.97,22,-17,.4],['3 safe + 1 risky',3,.97,22,1,.4],['Safer pair',2,.97,60,-7],['Safer three',3,.97,47,-3],['Four teams',4,.97,27,-30],['Five teams',5,.97,18,-44],['Risky pair',2,.6,28,-20],['Risky three',3,.6,16,-19]];
   let side=recall('side',SIDES,'prices'),day=recall('sday',DAYS,'0'),lg=recall('sleague',LG,'all'),count=recall('scount',CT,'5'),shape=recall('sview',VW,'one'),pay=recall('spay',PY,'big'),opened={},data=null,got=0,failed=false,picks=[];
   try{const o=JSON.parse(localStorage.getItem('picks'));if(Array.isArray(o))picks=o.filter(p=>p&&typeof p.id==='string'&&typeof p.team==='string'&&p.price>0&&p.price<1)}catch{}
   const pc=v=>Math.round(v*100)+'%',date=t=>new Date(t*1000).toDateString(),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
@@ -728,7 +728,10 @@ showBot();
     const late=data&&now()-data.updated>12*3600,want=new Date();if(day==='1')want.setDate(want.getDate()+1);
     const pool=!data||late?[]:data.games.filter(g=>g.at>now()&&(lg==='all'||g.league===lg)&&(day==='all'||date(g.at)===want.toDateString())),
       sides=max=>pool.map(g=>under(g,max)).filter(Boolean).sort((a,b)=>b.chance-a.chance),list=sides(PY[pay]),show=list.slice(0,+count);
-    const packs=PACKS.map(([name,n,max,won,res])=>({name,n,won,res,legs:sides(max).filter(x=>x.ask).slice(0,n)})).filter(p=>p.legs.length===p.n);
+    const packs=PACKS.map(([name,n,max,won,res,risky])=>{
+      const legs=sides(max).filter(x=>x.ask).slice(0,n);
+      if(risky){const x=sides(risky).find(x=>!legs.some(l=>l.g.id===x.g.id));if(x)legs.push({...x,risky:true})}
+      return {name,n:n+(risky?1:0),won,res,legs}}).filter(p=>p.legs.length===p.n);
     $('sportsnote').textContent=(!data?(failed?'Cannot load games. Retrying…':'Loading games…'):late?'The game list is out of date. Please check back later.':
       shape==='pack'?(packs.length?'Every team in a package must win, or it pays nothing.':'Not enough games left for a package. Try another day or league.'):
       list.length?'Showing '+show.length+' of '+list.length+' games. '+{any:'Most likely winners first.',big:'Teams that cost 60¢ or less, likeliest first. In past games the top 3 a day won 49%.',risk:'Teams that cost 40¢ or less, likeliest first. In past games the top 3 a day won 33%.'}[pay]:'No games left here. Try another day or league.')+(data?' Updated '+time(data.updated,{hour:'numeric',minute:'2-digit'})+'.':'');
@@ -745,10 +748,10 @@ showBot();
       const price=p.legs.reduce((q,x)=>q*x.ask,1),chance=p.legs.reduce((q,x)=>q*x.chance,1),id='pack:'+p.legs.map(x=>x.g.id+x.s).join('+'),links=p.legs.map(link),
         c=el('div',undefined,'card'),h=el('h2'),u=el('ul',undefined,'legs'),b=el('button');
       h.append(el('span',p.name),el('b',pc(chance)));c.append(h,el('small','Chance that all '+p.n+' win'),el('p',pays(price),'pays'));
-      p.legs.forEach((x,i)=>{const li=el('li'),d=el('div',x.team.name),z=el('div');d.append(el('small',(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})));z.append(el('span',pc(x.chance)+' · '+Math.round(x.ask*100)+'¢'));li.append(d,z);u.append(li)});c.append(u);
+      p.legs.forEach((x,i)=>{const li=el('li'),d=el('div',x.team.name+(x.risky?' (the risky one)':'')),z=el('div');d.append(el('small',(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})));z.append(el('span',pc(x.chance)+' · '+Math.round(x.ask*100)+'¢'));li.append(d,z);u.append(li)});c.append(u);
       if(links.every(Boolean)){const n=(opened[id]||0)%p.n,a=out(links[n],'Open on Kalshi: team '+(n+1)+' of '+p.n+', '+p.legs[n].team.name,'go');a.onclick=()=>{setTimeout(()=>{opened[id]=n+1;draw()},300)};c.append(a)}
       toggle(b,{id,team:p.name+': '+p.legs.map(x=>x.team.name).join(', '),other:'',side:'all',legs:p.legs.map(x=>({id:x.g.id,side:x.s,chance:x.chance})),at:Math.max(...p.legs.map(x=>x.g.at)),price,chance},picks.some(q=>q.id===id),'Add package to my picks');
-      c.append(b,el('small','Past days: packages like this won '+p.won+'% and lost about '+-p.res+'¢ per $1 after fees.'));return c};
+      c.append(b,el('small','Past days: packages like this won '+p.won+'% and '+(p.res<0?'lost':'made')+' about '+Math.abs(p.res)+'¢ per $1 after fees. That is only about 40 days, so luck plays a big part.'));return c};
     $('cards').replaceChildren(...(shape==='pack'?packs.map(pack):show.map(single)));
     $('how').hidden=shape!=='pack';
     // My picks: pretend 50 cents on each
