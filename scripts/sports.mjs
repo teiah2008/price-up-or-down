@@ -64,7 +64,7 @@ export function prices(markets){
   const E={};for(const m of markets){const [,ev,team]=m.ticker.split('-');(E[ev]??={})[team]=m}
   return g=>{
     const d=new Date((g.at-0)*1000).toLocaleDateString('en-US',{timeZone:'America/New_York',year:'2-digit',month:'short',day:'2-digit'}).toUpperCase().match(/(\w+) (\d+), (\d+)/),day=d[3]+d[1]+d[2];
-    for(const a of codes(g.away.code))for(const h of codes(g.home.code)){const e=Object.entries(E).find(([k])=>k.startsWith(day)&&k.replace(/^\w{7}(\d{4})?/,'')===a+h);if(e?.[1][h]&&e[1][a])return{event:e[0],home:e[1][h],away:e[1][a]}}
+    for(const a of codes(g.away.code))for(const h of codes(g.home.code)){const e=Object.entries(E).find(([k])=>k.startsWith(day)&&k.replace(/^\w{7}(\d{4})?/,'')===a+h);if(e?.[1][h]&&e[1][a])return{event:e[1][h].event_ticker,home:e[1][h],away:e[1][a]}}
     return null;
   };
 }
@@ -84,7 +84,7 @@ async function main(){
         const k=find(g),cents=m=>{const b=+m.yes_bid_dollars,a=+m.yes_ask_dollars;return a>0&&a<1&&a-b<=.1?{mid:(a+b)/2,ask:a}:null},h=k&&cents(k.home),a=k&&cents(k.away);if(h&&a)priced++;
         const r=v=>Math.round(v*1000)/1000;
         out.games.push({id:key+g.id,league:key,at:g.at,home:{name:g.home.name,record:g.home.record},away:{name:g.away.name,record:g.away.record},
-          p:{record:r(p.record),form:r(p.form),rating:r(p.rating),all:r(p.all)},kalshi:h&&a?{home:r(h.mid/(h.mid+a.mid)),askHome:h.ask,askAway:a.ask,url:'https://kalshi.com/markets/'+l.kalshi.toLowerCase()}:null});
+          p:{record:r(p.record),form:r(p.form),rating:r(p.rating),all:r(p.all)},kalshi:h&&a?{home:r(h.mid/(h.mid+a.mid)),askHome:h.ask,askAway:a.ask,event:k.event,series:l.kalshi,tickHome:k.home.ticker,tickAway:k.away.ticker}:null});
       }
       console.log(key,'finished',out.leagues[key].season.all,'last',out.leagues[key].last.all,'upcoming',soon.length,'with Kalshi price',priced);
     }catch(e){console.error(key,e.message)}

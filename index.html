@@ -49,7 +49,7 @@ body[data-page=sports] main>:not(#sides):not(#sports):not(#care),body:not([data-
 #sports .card h2{font-size:19px;margin:0;display:flex;justify-content:space-between;gap:12px}#sports .card h2 b{color:#2fc79b;flex:none;font-variant-numeric:tabular-nums}
 #sports .card small{display:block;color:#b2b5be;font-size:13px}#sports .votes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;font-size:13px}
 #sports .votes div{background:#1e222d;border-radius:8px;padding:7px 8px}#sports .votes b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
-#sports .card button{width:100%;border-color:#434651}#sports .card button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+#sports .go{display:block;text-align:center;padding:12px 14px;border-radius:8px;background:#089981;color:#fff!important;font-weight:700;text-decoration:none;margin-bottom:8px}#sports .pays{font-size:16px;margin:8px 0 0!important;color:#fff!important}#sports .legs{margin:10px 0 12px}#sports .legs a{display:inline-block;padding:10px 0}#sports .card button{width:100%;border-color:#434651}#sports .card button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
 #sports ul{list-style:none;margin:8px 0 0;padding:0}#sports li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #2a2e39;font-size:15px}#sports li small{display:block;color:#b2b5be;font-size:13px}#sports li>:last-child{text-align:right;flex:none}
 #sports table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}#sports th,#sports td{padding:7px 4px;border-top:1px solid #2a2e39;text-align:right;font-weight:400}#sports th:first-child{text-align:left}#sports summary{cursor:pointer;min-height:44px;padding:10px 0}#sports a{color:inherit}
 #modes button{flex:1;font-weight:600}
@@ -122,13 +122,18 @@ footer{font-size:14px;margin-top:auto}
 <p>Four bots each work out who is likely to win: team record, last 10 games, power rating, and Kalshi's price. The big number is their combined chance.</p>
 <nav id="days" aria-label="Day"><button data-d="0">Today</button><button data-d="1">Tomorrow</button><button data-d="all">All coming up</button></nav>
 <nav id="sportsleagues" aria-label="League"><button data-l="all">All sports</button><button data-l="nba">NBA</button><button data-l="nfl">NFL</button><button data-l="nhl">NHL</button></nav>
+<nav id="views" aria-label="Singles or packages"><button data-v="one">One team at a time</button><button data-v="pack">Packages</button></nav>
+<nav id="pays" aria-label="How much it pays"><button data-y="any">Safer</button><button data-y="big">Bigger payout</button><button data-y="risk">Risky, pays most</button></nav>
 <nav id="counts" aria-label="How many picks"><button data-c="3">Best 3</button><button data-c="5">Best 5</button><button data-c="10">Best 10</button><button data-c="99">All games</button></nav>
 <p id="sportsnote" role="status">Loading games…</p>
+<p id="how" hidden>The green button opens each team's game on Kalshi, one tap at a time. To bet them together, use Kalshi's combo builder and add the same teams. Kalshi sets its own combo price, so the payout here is an estimate.</p>
 <div id="cards" style="display:grid;gap:12px"></div>
 <div class="box"><h2 style="font-size:18px;margin:0">My picks</h2><p id="slipnote"></p><ul id="slip"></ul></div>
 <details class="box"><summary>How often the bots were right</summary><div id="sportsrecord"></div><p>What would have happened betting $1 on every pick at Kalshi's real price just before the game, over 691 NBA, NFL and NHL games this season:</p>
 <table><tr><th>How sure the bots were</th><th>Games</th><th>Won</th><th>Result per $1, after fees</th></tr><tr><th>Every pick</th><td>691</td><td>62%</td><td>−6.0¢</td></tr><tr><th>60% or more</th><td>390</td><td>67%</td><td>−6.7¢</td></tr><tr><th>70% or more</th><td>161</td><td>75%</td><td>−5.0¢</td></tr><tr><th>80% or more</th><td>39</td><td>87%</td><td>+1.2¢</td></tr></table>
-<p>Likely winners cost more, so winning often is not the same as making money. 39 games is too few to trust.</p></details></section>
+<p>Likely winners cost more, so winning often is not the same as making money. 39 games is too few to trust.</p>
+<table><tr><th>Best 3 a day by payout</th><th>Won</th><th>$1 paid</th><th>Result per $1, after fees</th></tr><tr><th>Safer</th><td>76%</td><td>$1.33</td><td>−2.2¢</td></tr><tr><th>Bigger payout</th><td>49%</td><td>$1.88</td><td>−13.4¢</td></tr><tr><th>Risky, pays most</th><td>33%</td><td>$2.85</td><td>−11.5¢</td></tr></table>
+<p>Package results multiply the single-game prices from 40 to 43 past days. Kalshi's own combo prices may be different.</p></details></section>
 <footer><div id="note"></div><div id="status"></div>Shows what the price has already done. It does not predict what comes next.</footer>
 <p id="care">Picks are estimates and can lose. Only bet what you can afford to lose. If betting stops being fun, call 1-800-GAMBLER (US).</p>
 </main><script src="lightweight-charts.js"></script>
@@ -691,13 +696,26 @@ $('wipe').onclick=()=>{
 showBot();
 // ---- Sports picks ----
 {
-  const SIDES={prices:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},BET=.5;
-  let side=recall('side',SIDES,'prices'),day=recall('sday',DAYS,'0'),lg=recall('sleague',LG,'all'),count=recall('scount',CT,'5'),data=null,got=0,failed=false,picks=[];
+  const SIDES={prices:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},VW={one:1,pack:1},PY={any:.97,big:.6,risk:.4},BET=.5;
+  // [name, teams, highest price per team, how often it won and result per $1 after fees on 40-43 past days]
+  const PACKS=[['Safer pair',2,.97,60,-7],['Safer three',3,.97,47,-3],['Four teams',4,.97,27,-30],['Five teams',5,.97,18,-44],['Risky pair',2,.6,28,-20],['Risky three',3,.6,16,-19]];
+  let side=recall('side',SIDES,'prices'),day=recall('sday',DAYS,'0'),lg=recall('sleague',LG,'all'),count=recall('scount',CT,'5'),shape=recall('sview',VW,'one'),pay=recall('spay',PY,'big'),opened={},data=null,got=0,failed=false,picks=[];
   try{const o=JSON.parse(localStorage.getItem('picks'));if(Array.isArray(o))picks=o.filter(p=>p&&typeof p.id==='string'&&typeof p.team==='string'&&p.price>0&&p.price<1)}catch{}
   const pc=v=>Math.round(v*100)+'%',date=t=>new Date(t*1000).toDateString(),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
   // Combine the three stats bots with Kalshi's price, half and half.
-  const judge=g=>{const home=g.kalshi?(g.p.all+g.kalshi.home)/2:g.p.all,s=home>=.5?'home':'away',f=v=>s==='home'?v:1-v;
+  const judge=(g,pick)=>{const home=g.kalshi?(g.p.all+g.kalshi.home)/2:g.p.all,s=pick||(home>=.5?'home':'away'),f=v=>s==='home'?v:1-v;
     return {g,s,team:g[s],other:g[s==='home'?'away':'home'],chance:f(home),votes:[['Record',f(g.p.record)],['Last 10',f(g.p.form)],['Rating',f(g.p.rating)],['Kalshi',g.kalshi?f(g.kalshi.home):null]],ask:g.kalshi?g.kalshi[s==='home'?'askHome':'askAway']:null}};
+  // The likeliest side of a game that costs no more than the limit.
+  const under=(g,max)=>{if(max>.9)return judge(g);const c=['home','away'].map(s=>judge(g,s)).filter(x=>x.ask&&x.ask<=max);return c.sort((a,b)=>b.chance-a.chance)[0]};
+  const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  // Opens this game on Kalshi with the team already chosen. Nothing is bought until the person confirms there.
+  const link=x=>{const k=x.g.kalshi;return !k?.event?null:'https://kalshi.com/markets/'+k.series.toLowerCase()+'/'+slug(x.g.away.name+' vs '+x.g.home.name)+'/'+k.event.toLowerCase()+'?op_market_ticker='+encodeURIComponent(x.s==='home'?k.tickHome:k.tickAway)+'&op_side=buy&op_order_side=yes&op_order_type=dollars'};
+  const out=(href,text,c)=>{const a=el('a',text,c);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
+  const pays=a=>'$1 pays about '+usd(1/a)+' if it wins';
+  const toggle=(b,p,on,text)=>{b.textContent=on?'In my picks. Tap to remove':text;b.setAttribute('aria-pressed',on);b.onclick=()=>{picks=on?picks.filter(q=>q.id!==p.id):[...picks,p].slice(-60);save('picks',JSON.stringify(picks));draw()}};
+  const outcome=p=>{ // home/away/tie for one team; for a package, whether every team won
+    if(!p.legs)return data?.results?.[p.id];
+    const r=p.legs.map(l=>data?.results?.[l.id]);return r.some((v,i)=>v&&v!=='tie'&&v!==p.legs[i].side)?'lost':r.every(Boolean)?(r.includes('tie')?'tie':'all'):undefined};
   async function get(){
     if(now()-got<600)return;got=now();
     try{const r=await fetch(NEWS.replace('news.json','sports.json')+'?t='+Math.floor(now()/300),{signal:AbortSignal.timeout(10000)}),d=await r.json();if(!r.ok||!Array.isArray(d.games))throw Error('HTTP '+r.status);data=d;failed=false}
@@ -705,37 +723,52 @@ showBot();
     draw();
   }
   function draw(){
-    document.body.dataset.page=side;press('side',side);press('d',day);press('l',lg);press('c',count);
+    document.body.dataset.page=side;press('side',side);press('d',day);press('l',lg);press('c',count);press('v',shape);press('y',pay);$('pays').hidden=$('counts').hidden=shape==='pack';
     if(side!=='sports')return;
     const late=data&&now()-data.updated>12*3600,want=new Date();if(day==='1')want.setDate(want.getDate()+1);
-    const list=!data||late?[]:data.games.filter(g=>g.at>now()&&(lg==='all'||g.league===lg)&&(day==='all'||date(g.at)===want.toDateString())).map(judge).sort((a,b)=>b.chance-a.chance),show=list.slice(0,+count);
-    $('sportsnote').textContent=!data?(failed?'Cannot load games. Retrying…':'Loading games…'):late?'The game list is out of date. Please check back later.':(list.length?'Showing '+show.length+' of '+list.length+' games, most likely winner first.':'No games left here. Try another day or league.')+' Updated '+time(data.updated,{hour:'numeric',minute:'2-digit'})+'.';
-    $('cards').replaceChildren(...show.map(x=>{
-      const c=el('div',undefined,'card'),h=el('h2'),v=el('div',undefined,'votes'),b=el('button'),on=picks.some(p=>p.id===x.g.id);
+    const pool=!data||late?[]:data.games.filter(g=>g.at>now()&&(lg==='all'||g.league===lg)&&(day==='all'||date(g.at)===want.toDateString())),
+      sides=max=>pool.map(g=>under(g,max)).filter(Boolean).sort((a,b)=>b.chance-a.chance),list=sides(PY[pay]),show=list.slice(0,+count);
+    const packs=PACKS.map(([name,n,max,won,res])=>({name,n,won,res,legs:sides(max).filter(x=>x.ask).slice(0,n)})).filter(p=>p.legs.length===p.n);
+    $('sportsnote').textContent=(!data?(failed?'Cannot load games. Retrying…':'Loading games…'):late?'The game list is out of date. Please check back later.':
+      shape==='pack'?(packs.length?'Every team in a package must win, or it pays nothing.':'Not enough games left for a package. Try another day or league.'):
+      list.length?'Showing '+show.length+' of '+list.length+' games. '+{any:'Most likely winners first.',big:'Teams that cost 60¢ or less, likeliest first. In past games the top 3 a day won 49%.',risk:'Teams that cost 40¢ or less, likeliest first. In past games the top 3 a day won 33%.'}[pay]:'No games left here. Try another day or league.')+(data?' Updated '+time(data.updated,{hour:'numeric',minute:'2-digit'})+'.':'');
+    const single=x=>{
+      const c=el('div',undefined,'card'),h=el('h2'),v=el('div',undefined,'votes'),b=el('button'),go=link(x);
       h.append(el('span',x.team.name+' to win'),el('b',pc(x.chance)));
       c.append(h,el('small',data.leagues[x.g.league].name+' · '+(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})),el('small','Records: '+(x.team.record||'–')+' against '+(x.other.record||'–')));
+      if(x.ask)c.append(el('p',pays(x.ask)+' (costs '+Math.round(x.ask*100)+'¢ to win $1)','pays'));
       for(const [n,p] of x.votes){const d=el('div',n);d.append(el('b',p===null?'–':pc(p),p===null?'':p>=.5?'sup':'sdown'));v.append(d)}
-      b.textContent=on?'Picked. Tap to remove':x.ask?'Add to my picks · costs about '+Math.round(x.ask*100)+'¢ to win $1':'No Kalshi price yet';b.disabled=!on&&!x.ask;b.setAttribute('aria-pressed',on);
-      b.onclick=()=>{picks=on?picks.filter(p=>p.id!==x.g.id):[...picks,{id:x.g.id,team:x.team.name,other:x.other.name,side:x.s,at:x.g.at,price:x.ask,chance:x.chance}].slice(-60);save('picks',JSON.stringify(picks));draw()};
-      c.append(v,b);return c}));
+      const mine=picks.find(p=>p.id===x.g.id),on=mine?.side===x.s;
+      if(x.ask)toggle(b,{id:x.g.id,team:x.team.name,other:x.other.name,side:x.s,at:x.g.at,price:x.ask,chance:x.chance},on,mine?'You picked the other team':'Add to my picks');else b.textContent='No Kalshi price yet';
+      b.disabled=!x.ask||!!mine&&!on;c.append(v);if(go)c.append(out(go,'Open on Kalshi','go'));c.append(b);return c};
+    const pack=p=>{
+      const price=p.legs.reduce((q,x)=>q*x.ask,1),chance=p.legs.reduce((q,x)=>q*x.chance,1),id='pack:'+p.legs.map(x=>x.g.id+x.s).join('+'),links=p.legs.map(link),
+        c=el('div',undefined,'card'),h=el('h2'),u=el('ul',undefined,'legs'),b=el('button');
+      h.append(el('span',p.name),el('b',pc(chance)));c.append(h,el('small','Chance that all '+p.n+' win'),el('p',pays(price),'pays'));
+      p.legs.forEach((x,i)=>{const li=el('li'),d=el('div',x.team.name),z=el('div');d.append(el('small',(x.s==='home'?'home against ':'away at ')+x.other.name+' · '+time(x.g.at,{weekday:'short',hour:'numeric',minute:'2-digit'})));z.append(el('span',pc(x.chance)+' · '+Math.round(x.ask*100)+'¢'));li.append(d,z);u.append(li)});c.append(u);
+      if(links.every(Boolean)){const n=(opened[id]||0)%p.n,a=out(links[n],'Open on Kalshi: team '+(n+1)+' of '+p.n+', '+p.legs[n].team.name,'go');a.onclick=()=>{setTimeout(()=>{opened[id]=n+1;draw()},300)};c.append(a)}
+      toggle(b,{id,team:p.name+': '+p.legs.map(x=>x.team.name).join(', '),other:'',side:'all',legs:p.legs.map(x=>({id:x.g.id,side:x.s,chance:x.chance})),at:Math.max(...p.legs.map(x=>x.g.at)),price,chance},picks.some(q=>q.id===id),'Add package to my picks');
+      c.append(b,el('small','Past days: packages like this won '+p.won+'% and lost about '+-p.res+'¢ per $1 after fees.'));return c};
+    $('cards').replaceChildren(...(shape==='pack'?packs.map(pack):show.map(single)));
+    $('how').hidden=shape!=='pack';
     // My picks: pretend 50 cents on each
-    let won=0,done=0,sum=0,wait=1,open=0;
+    let won=0,done=0,sum=0,open=0;const need={}; // each waiting team counts once, even if it is in two packages
     const rows=picks.slice().sort((a,b)=>b.at-a.at).map(p=>{
-      const r=p.result??data?.results?.[p.id];if(r&&!p.result){p.result=r;save('picks',JSON.stringify(picks))}
+      const r=p.result??outcome(p);if(r&&!p.result){p.result=r;save('picks',JSON.stringify(picks))}
       const n=BET/p.price,fee=n*.07*p.price*(1-p.price),gain=!r?null:r==='tie'?0:r===p.side?n-BET-fee:-BET-fee;
-      if(gain===null){open++;wait*=p.chance}else{done++;sum+=gain;if(r===p.side)won++}
-      const li=el('li'),a=el('div',p.team),z=el('div');a.append(el('small','against '+p.other+' · '+time(p.at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · '+Math.round(p.price*100)+'¢'));
+      if(gain===null){open++;for(const l of p.legs||[p])need[l.id+l.side]=l.chance}else{done++;sum+=gain;if(r===p.side)won++}
+      const li=el('li'),a=el('div',p.team),z=el('div');a.append(el('small',(p.other?'against '+p.other+' · ':'')+time(p.at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · '+Math.round(p.price*100)+'¢'));
       if(gain===null){z.append(el('span',p.at>now()?pc(p.chance):'Waiting for result'));if(p.at>now()){const q=el('button','Remove');q.style.cssText='font-size:13px;min-height:44px;margin-left:10px';q.onclick=()=>{picks=picks.filter(x=>x.id!==p.id);save('picks',JSON.stringify(picks));draw()};z.append(q)}}
       else z.append(el('span',(r===p.side?'Won ':r==='tie'?'Tie ':'Lost ')+cash(gain),toneOf(gain)));
       li.append(a,z);return li});
     $('slip').replaceChildren(...rows);
-    $('slipnote').textContent=!picks.length?'Tap a game to add it. It counts a pretend 50¢ on each pick.':(open?open+' waiting. Chance that '+(open>1?'every one wins':'it wins')+': '+pc(wait)+'. ':'')+(done?won+' of '+done+' won, '+cash(sum)+' after Kalshi fees. ':'')+'Pretend 50¢ on each.';
+    $('slipnote').textContent=!picks.length?'Tap a game to add it. It counts a pretend 50¢ on each pick.':(open?open+' waiting. Chance that '+(open>1?'every one wins':'it wins')+': '+pc(Object.values(need).reduce((q,v)=>q*v,1))+'. ':'')+(done?won+' of '+done+' won, '+cash(sum)+' after Kalshi fees. ':'')+'Pretend 50¢ on each.';
     if(data){const t=el('table'),tr=(...c)=>{const l=el('tr');l.append(...c);return l},f=x=>x.n?Math.round(100*x.right/x.n)+'%':'–';
       t.append(tr(...['League','Games','Record','Last 10','Rating','All three','70%+ sure'].map(x=>el('th',x))),...Object.values(data.leagues).flatMap(l=>[['',l.season],[' last season',l.last]].map(([n,r])=>tr(el('th',l.name+n),el('td',r.all.n),el('td',f(r.record)),el('td',f(r.form)),el('td',f(r.rating)),el('td',f(r.all)),el('td',f(r.sure))))));
       $('sportsrecord').replaceChildren(el('p','Each past game was predicted using only the games before it.'),t)}
   }
   const on=(id,k,set)=>$(id).onclick=e=>{const v=e.target.dataset[k];if(v){set(v);draw();if(side==='sports')get()}};
-  on('sides','side',v=>{side=v;save('side',v);scrollTo(0,0)});on('days','d',v=>{day=v;save('sday',v)});on('sportsleagues','l',v=>{lg=v;save('sleague',v)});on('counts','c',v=>{count=v;save('scount',v)});
+  on('sides','side',v=>{side=v;save('side',v);scrollTo(0,0)});on('days','d',v=>{day=v;save('sday',v)});on('sportsleagues','l',v=>{lg=v;save('sleague',v)});on('views','v',v=>{shape=v;save('sview',v)});on('pays','y',v=>{pay=v;save('spay',v)});on('counts','c',v=>{count=v;save('scount',v)});
   draw();if(side==='sports')get();
   setInterval(()=>{if(side==='sports'&&!document.hidden){get();draw()}},30000);
 }
