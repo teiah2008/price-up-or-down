@@ -1,11 +1,11 @@
-name: Collect news and sports
+name: Collect news, sports and market data
 on:
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/news.mjs', 'scripts/sports.mjs', '.github/workflows/news.yml']
+    paths: ['scripts/news.mjs', 'scripts/sports.mjs', 'scripts/data.mjs', '.github/workflows/news.yml']
 permissions:
   contents: write
 concurrency: news
@@ -18,12 +18,13 @@ jobs:
       # Start from the last published files, so one failed source never wipes out the other.
       - run: |
           mkdir out
-          for f in news sports; do
+          for f in news sports data history; do
             curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/news-data/$f.json" -o out/$f.json || rm -f out/$f.json
           done
           node scripts/news.mjs out/news.json || echo "::warning::news failed"
           node scripts/sports.mjs out/sports.json || echo "::warning::sports failed"
-          ls out/*.json
+          QUICK=$([ -s out/history.json ] && echo 1) node scripts/data.mjs out/data.json out/history.json || echo "::warning::market data failed"
+          ls -l out/*.json
         env:
           FORCE: ${{ github.event_name != 'schedule' && '1' || '' }} # always refresh after a change
       # The results live alone on the news-data branch, replaced each time.
@@ -33,7 +34,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add *.json
-          git commit -q -m "Update news and sports"
+          git commit -q -m "Update news, sports and market data"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" news-data
         env:
           TOKEN: ${{ github.token }}
