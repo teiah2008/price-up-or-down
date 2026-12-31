@@ -7,6 +7,11 @@ function bands(v,n=20){let s=0,q=0;const b=v[0]??0;return v.map((x,i)=>{const y=
 function signals(d,rule){
   const c=d.map(p=>p.c);
   if(rule==='trend'){const f=ema(c,9),s=ema(c,21),r=rsi(c);return c.map((_,i)=>i<40?0:f[i]>s[i]&&f[i-1]<=s[i-1]&&r[i]>50?1:f[i]<s[i]&&f[i-1]>=s[i-1]&&r[i]<50?-1:0)}
+  // Reads the chart the way the indicator box does: trend (EMA), strength (RSI) and momentum (MACD) must all agree.
+  if(rule==='chart'){
+    const f=ema(c,9),s=ema(c,21),r=rsi(c),x=ema(c,12),y=ema(c,26),m=c.map((_,i)=>x[i]-y[i]),g=ema(m,9);
+    return c.map((_,i)=>i<40?0:f[i]>s[i]&&r[i]>50&&m[i]>g[i]?1:f[i]<s[i]&&r[i]<50&&m[i]<g[i]?-1:0);
+  }
   if(rule==='bounce'){const b=bands(c),r=rsi(c);return c.map((x,i)=>i<40?0:x<b[i][0]&&r[i]<30?1:x>b[i][1]&&r[i]>70?-1:0)}
   return c.map((x,i)=>{if(i<40)return 0;let h=-1/0,l=1/0;for(let j=i-20;j<i;j++){h=Math.max(h,d[j].h);l=Math.min(l,d[j].l)}return x>h?1:x<l?-1:0}); // breakout
 }

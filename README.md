@@ -8,3 +8,6 @@ It shows past price moves only and does not predict what comes next.
 
 Charts use TradingView Lightweight Charts™ (https://www.tradingview.com/), Apache License 2.0;
 see `lightweight-charts.LICENSE`.
+
+The practice bots use pretend money. The news bot reads `news.json` on the `news-data` branch, which
+`.github/workflows/news.yml` refreshes about twice an hour with `scripts/news.mjs`.
