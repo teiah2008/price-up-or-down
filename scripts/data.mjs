@@ -14,22 +14,20 @@ async function get(url,kind='json'){
 }
 const daily=(rows,how='last')=>{const m={};for(const [t,v] of rows)if(Number.isFinite(v)){const d=day(t);(m[d]??=[]).push(v)}return Object.fromEntries(Object.entries(m).map(([d,v])=>[d,how==='mean'?v.reduce((a,b)=>a+b,0)/v.length:v.at(-1)]))};
 const fred=async id=>Object.fromEntries((await get('https://fred.stlouisfed.org/graph/fredgraph.csv?cosd=2016-01-01&id='+id,'text')).trim().split('\n').slice(1).map(l=>l.split(',')).filter(x=>x[1]&&Number.isFinite(+x[1])).map(([d,v])=>[d,+v]));
-async function deribit(path,step,from,read){ // walks through the history in pieces
-  const out=[];for(let s=from;s<now;s+=step){const r=await get('https://www.deribit.com/api/v2/public/'+path+'&start_timestamp='+s*1000+'&end_timestamp='+Math.min(now,s+step)*1000);out.push(...read(r.result));await nap(120)}return out}
 // Two sources for the same thing: use the second when the first fails.
 const either=(...f)=>async()=>{let e;for(const x of f)try{return await x()}catch(q){e=q;console.log('trying the next source:',q.message)}throw e};
 const cboe=id=>async()=>Object.fromEntries((await get('https://cdn.cboe.com/api/global/us_indices/daily_prices/'+id+'_History.csv','text')).trim().split('\n').slice(1).map(l=>l.trim().split(',')).map(x=>[x[0].replace(/(\d+)\/(\d+)\/(\d+)/,'$3-$1-$2'),+x.at(-1)]).filter(x=>x[0]>='2016'&&x[1]>0));
 const euro=async()=>Object.fromEntries(Object.entries((await get('https://api.frankfurter.dev/v1/2016-01-01..?base=USD&symbols=EUR')).rates).map(([d,v])=>[d,v.EUR]));
-const START=Date.parse('2019-05-01')/1000,quick=process.env.QUICK==='1',since=quick?now-70*DAY:START;
-const fund=a=>async()=>daily(await deribit('get_funding_rate_history?instrument_name='+a+'-PERPETUAL',28*DAY,since,r=>r.map(x=>[x.timestamp/1000-1,x.interest_8h])),'mean');
-const jump=a=>async()=>daily(await deribit('get_volatility_index_data?currency='+a+'&resolution=1D',300*DAY,Math.max(since,Date.parse('2021-03-24')/1000),r=>r.data.map(x=>[x[0]/1000,x[4]])));
+const START=Date.parse('2018-01-01')/1000,quick=process.env.QUICK==='1'&&(()=>{try{const o=JSON.parse(readFileSync(process.argv[3],'utf8')).series;return Object.keys(o.fundbtc||{}).length>400}catch{return false}})(),since=quick?now-70*DAY:START;
+const bitmex=x=>async()=>{const out=[];for(let i=0;;i+=500){const r=await get('https://www.bitmex.com/api/v1/funding?count=500&start='+i+'&symbol='+x+'&startTime='+day(since));out.push(...r.map(q=>[Date.parse(q.timestamp)/1000-1,q.fundingRate]));if(r.length<500)return daily(out,'mean');await nap(2100)}};
+const kraken=x=>async()=>daily((await get('https://futures.kraken.com/derivatives/api/v3/historical-funding-rates?symbol='+x)).rates.map(q=>[Date.parse(q.timestamp)/1000,q.relativeFundingRate*8]),'mean');
 const chain=(a,m)=>async()=>{
   let url='https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets='+a+'&metrics='+m+'&frequency=1d&page_size=10000&start_time='+day(quick?now-90*DAY:Date.parse('2016-01-01')/1000),o={};
   while(url){const r=await get(url);for(const x of r.data)if(x[m])o[x.time.slice(0,10)]=+x[m];url=r.next_page_url;await nap(700)}return o};
 const BOTS={
   mood:{name:'Mood bot',says:'How scared or greedy crypto traders feel',series:{
     fear:async()=>daily((await get('https://api.alternative.me/fng/?limit='+(quick?90:0))).data.map(x=>[+x.timestamp,+x.value]).reverse())}},
-  traders:{name:'Big traders bot',says:'What traders using borrowed money pay, and how big a move options expect',series:{fundbtc:fund('BTC'),fundeth:fund('ETH'),jumpbtc:jump('BTC'),jumpeth:jump('ETH')}},
+  traders:{name:'Big traders bot',says:'Which way traders using borrowed money are betting',series:{fundbtc:either(bitmex('XBTUSD'),kraken('PF_XBTUSD')),fundeth:either(bitmex('ETHUSD'),kraken('PF_ETHUSD'))}},
   world:{name:'Stocks and dollar bot',says:'US stocks, stock market fear, the dollar and interest rates',series:{
     stocks:either(cboe('SPX'),()=>fred('SP500')),vix:either(cboe('VIX'),()=>fred('VIXCLS')),goldfear:cboe('GVZ'),dollar:euro,rate10:()=>fred('DGS10'),real10:()=>fred('DFII10')}},
   chain:{name:'Blockchain bot',says:'How busy the Bitcoin and Ethereum networks are, and coins moving to exchanges',series:Object.fromEntries(['btc','eth'].flatMap(a=>[['busy','AdrActCnt'],['in','FlowInExNtv'],['out','FlowOutExNtv'],['value','CapMVRVCur']].map(([k,m])=>[k+a,chain(a,m)])))},
