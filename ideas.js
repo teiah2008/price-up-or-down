@@ -132,7 +132,7 @@ function leave(t,p,o,on){
   if(m>=o.tp)return'profit';
   t.best=Math.max(t.best||0,m);
   let stop=-o.sl,why='loss';
-  if(t.best>=o.tp/2){if(on.has(95)){stop=0;why='even'}if(on.has(98)){stop=t.best/2;why='trail'}}
+  if(t.best>=o.tp/2){if(on.has(95)){stop=0;why='even'}if(on.has(98)||o.trail){stop=t.best/2;why='trail'}}
   return m<=stop?why:'';
 }
 // The same check for a whole candle, bad side first. Returns [price, reason] or null.

@@ -20,3 +20,6 @@ which can stop a trade but never start one. `history.json` keeps everything for 
 The Sports page reads `sports.json` from the same branch, made by `scripts/sports.mjs` from ESPN scores and Kalshi prices.
 
 `demo/` is a Windows program that trades on Kalshi's demo site with fake money. `kalshi-demo.zip` is that folder plus `bot.js`; rebuild it after changing either.
+
+The app has three pages: Prices, Bot and Sports. The bot has two styles: "Win often" (stop at -6%) and "Small losses" (stop at -2%, trailing stop,
+bigger bets on the surest trades). Their learned weights are `two`/`three` and `two2`/`three2` in `brain.js`.

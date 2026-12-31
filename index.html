@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -8,70 +8,89 @@
 <title>Price up or down</title>
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:#3a4048;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .4s}
-body[data-bg=black]{background:#000}body[data-bg=blue]{background:#0a1f4d}
-body[data-bg=color].up{background:#0b5d3b}body[data-bg=color].down{background:#96271f}
-body:not([data-bg=color]).up #verdict{color:#2fc79b}body:not([data-bg=color]).down #verdict{color:#ff6b76}
-main{max-width:900px;margin:auto;padding:24px 20px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
-h1{font-size:18px;margin:0;font-weight:600}
-#verdict{font-size:clamp(44px,12vw,104px);line-height:1;font-weight:800;margin:0}
-#stats{display:flex;flex-wrap:wrap;gap:10px 28px;font-variant-numeric:tabular-nums}
-#stats small{display:block;font-size:14px}#stats b{display:block;font-size:clamp(23px,5vw,38px);line-height:1.2}#stats [hidden]{display:none}
-#change{font-size:16px}#left{margin-left:auto}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #ffffff80;background:none;color:#fff;cursor:pointer}
-button[aria-pressed=true]{background:#fff;color:#111}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#bot{background:#131722;border-radius:12px;padding:16px}
-#bot h2{font-size:20px;margin:0}#bot p{margin:4px 0 12px;font-size:14px;color:#b2b5be}
-#run{width:100%;font-weight:700;background:#089981;border-color:#089981;min-height:52px}#run[aria-pressed=true]{background:#d92f40;border-color:#d92f40}
-#totals{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 4px;font-variant-numeric:tabular-nums}#totals small{display:block;font-size:13px;color:#b2b5be}#totals b{font-size:21px}
-#bot ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}#bot li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #2a2e39;font-size:15px}
-#bot li small{display:block;color:#b2b5be;font-size:13px}#bot li>:last-child{text-align:right;flex:none}
-#bot h3{font-size:16px;margin:16px 0 6px}#bot summary{cursor:pointer;padding:12px 0;min-height:44px}
-#bot table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#bot th,#bot td{padding:7px 4px;border-top:1px solid #2a2e39;text-align:right;font-weight:400}#bot th:first-child{text-align:left}
-#rules li button{min-width:64px;min-height:44px}#rules li>div:first-child{flex:1}#rules small{display:block}#glance h2{font-size:18px;margin:0 0 8px}#glance table{width:100%}#rules h3{margin-top:16px}#linkbox label{display:block;margin-top:12px}#take{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}#incoming{position:fixed;inset:auto 12px 12px;z-index:9;background:#1e222d;color:#fff;border:1px solid #787b86;border-radius:12px;padding:14px;max-width:520px;margin:auto}#incoming button{margin-right:10px;min-height:44px;padding:0 14px}#plans,#brains{margin-top:10px}#brains button small{display:block}#heads a{color:inherit}#brains{flex-wrap:wrap}#brains button{flex:1 1 40%!important}#score{margin-top:12px;overflow-x:auto}#score table{width:100%}#plans button,#brains button{flex:1;padding:0 8px;border-color:#434651}#plans button[aria-pressed=true],#brains button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
-#times{margin:6px 0 12px;gap:6px}#times button{flex:1 1 30%;padding:0 6px;font-size:14px;border-color:#434651}#times button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}#ownbox{display:block;margin:0 0 12px}#own{font:inherit;width:110px;min-height:44px;margin-left:8px;padding:0 10px;border-radius:8px;border:1px solid #787b86;background:#1e222d;color:#fff}#bot #countdown{margin:10px 0 0;font-size:17px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-#wipe{font-size:14px;margin-top:10px;border-color:#434651}
-#kalshi{display:block;text-align:center;padding:13px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600;text-decoration:none}
-#kalshi[hidden]{display:none}
-#kalshi:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#panel{background:#131722;border-radius:12px;padding:10px 0 4px;overflow:hidden}
-#read{min-height:38px;font-size:13px;line-height:19px;color:#d1d4dc;font-variant-numeric:tabular-nums;padding:0 10px}
-#chart{height:380px}#chart.tall{height:480px}#chart.taller{height:570px}
-#tools{padding:8px 10px 6px;gap:6px}#tools button{font-size:14px;padding:0 12px;border-color:#434651;color:#d1d4dc}
-#tools button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+:root{color-scheme:dark;--bg:#000;--card:#131722;--soft:#1c212e;--line:#282d3a;--ink:#f4f6fa;--mut:#a9afbd;--up:#2fd08a;--down:#ff6b76;--pick:#eef1f6}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .4s;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body[data-bg=blue]{--bg:#071130;--card:#0e1d47;--soft:#172a5c;--line:#22386f}
+body[data-bg=color].up{--bg:#06301f;--card:#0b4730;--soft:#11593d;--line:#1c6b4c;--mut:#b9d6c8;--up:#6ff0b4;--down:#ffb0b6}
+body[data-bg=color].down{--bg:#4a120e;--card:#651d18;--soft:#7a2822;--line:#8d3a33;--mut:#ebc9c6;--up:#9cf0c8;--down:#ffc2c6}
+main{max-width:720px;margin:auto;padding:20px 16px calc(104px + env(safe-area-inset-bottom,0px));min-height:100vh;display:flex;flex-direction:column;gap:14px}
 [hidden]{display:none!important}
-#care{font-size:14px;margin:0;color:#d1d4dc}#sides button{flex:1;font-weight:700}
-body[data-page=sports] main>:not(#sides):not(#sports):not(#care),body:not([data-page=sports]) #sports,body:not([data-page=sports]) #care{display:none!important}
-#sports{display:flex;flex-direction:column;gap:14px}#sports h1{font-size:24px}#sports p{margin:0;font-size:14px;color:#d1d4dc}
-#sports nav button{font-size:14px;padding:0 13px}#sports .card,#sports .box{background:#131722;border-radius:12px;padding:14px 16px}
-#sports .card h2{font-size:19px;margin:0;display:flex;justify-content:space-between;gap:12px}#sports .card h2 b{color:#2fc79b;flex:none;font-variant-numeric:tabular-nums}
-#sports .card small{display:block;color:#b2b5be;font-size:13px}#sports .votes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;font-size:13px}
-#sports .votes div{background:#1e222d;border-radius:8px;padding:7px 8px}#sports .votes b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
-#sports .go{display:block;text-align:center;padding:12px 14px;border-radius:8px;background:#089981;color:#fff!important;font-weight:700;text-decoration:none;margin-bottom:8px}#sports .pays{font-size:16px;margin:8px 0 0!important;color:#fff!important}#sports .legs{margin:10px 0 12px}#sports .legs a{display:inline-block;padding:10px 0}#sports .card button{width:100%;border-color:#434651}#sports .card button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
-#sports ul{list-style:none;margin:8px 0 0;padding:0}#sports li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #2a2e39;font-size:15px}#sports li small{display:block;color:#b2b5be;font-size:13px}#sports li>:last-child{text-align:right;flex:none}
-#sports table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}#sports th,#sports td{padding:7px 4px;border-top:1px solid #2a2e39;text-align:right;font-weight:400}#sports th:first-child{text-align:left}#sports summary{cursor:pointer;min-height:44px;padding:10px 0}#sports a{color:inherit}
-#modes button{flex:1;font-weight:600}
-#flow{background:#131722;border-radius:12px;padding:10px 0 12px;overflow:hidden}
-#flow canvas{display:block;width:100%;height:360px}
-#windows{padding:10px 10px 0;gap:6px}#windows button{font-size:14px;padding:0 12px;border-color:#434651;color:#d1d4dc}
-#windows button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
-#press{padding:12px 12px 0;font-size:14px;color:#d1d4dc;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.sup{color:var(--up)}.sdown{color:var(--down)}.sflat{color:var(--ink)}
+/* Pages */
+body[data-page=sports] main>:not(#sports):not(#care),body[data-page=bot] main>:not(#bot),body:not([data-page=sports]) :is(#sports,#care),body:not([data-page=bot]) #bot{display:none!important}
+#sides{position:fixed;inset:auto 0 0;z-index:8;display:flex;gap:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);border-radius:0}
+#sides button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 0;background:none;color:var(--mut);font-size:13px;font-weight:600;max-width:240px;margin:auto}
+#sides button[aria-pressed=true]{color:var(--ink);background:none}#sides svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#sides button[aria-pressed=true] svg{stroke:var(--up)}
+/* Buttons: one style for every set of choices */
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main nav{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+main nav button{flex:1 1 auto;padding:0 10px;border-radius:10px;background:none;color:var(--mut);font-size:15px;font-weight:600}
+main nav button[aria-pressed=true]{background:var(--pick);color:#11141b}
+/* Prices */
+h1{font-size:16px;margin:4px 0 -8px;font-weight:500;color:var(--mut)}
+#verdict{font-size:clamp(42px,12vw,76px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
+body.up #verdict{color:var(--up)}body.down #verdict{color:var(--down)}
+#stats{display:flex;flex-wrap:wrap;gap:12px 28px;font-variant-numeric:tabular-nums;background:var(--card);border-radius:18px;padding:14px 16px}
+#stats small{display:block;font-size:13px;color:var(--mut)}#stats b{display:block;font-size:clamp(22px,5.6vw,32px);line-height:1.25}
+#change{font-size:15px;color:var(--mut)}#left{margin-left:auto}#left b{color:var(--ink)}
+#alert[aria-pressed=true]{background:var(--pick);color:#11141b}
+#news:empty{margin-top:-14px}
+#news:not(:empty){padding:12px 16px;border-radius:14px;background:var(--pick);color:#11141b;font-weight:600}
+#panel,#flow{background:#131722;border-radius:18px;overflow:hidden}
+#panel{padding:10px 0 4px}#flow{padding:10px 0 14px}
+#panel nav,#flow nav{background:#1c212e;margin:8px 10px 6px}
+#read{min-height:38px;font-size:13px;line-height:19px;color:#d1d4dc;font-variant-numeric:tabular-nums;padding:0 12px}
+#chart{height:380px}#chart.tall{height:480px}#chart.taller{height:570px}
+#flow canvas{display:block;width:100%;height:340px}
+#tools button{font-size:14px}
+#press{padding:10px 14px 0;font-size:14px;color:#a9afbd;font-variant-numeric:tabular-nums}#press .sup{color:#2fd08a}#press .sdown{color:#ff6b76}
 #sums{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#bar{height:8px;border-radius:4px;background:#f23645;overflow:hidden;margin:6px 0}#bar div{height:100%;width:50%;background:#089981;transition:width .4s}
-#signals{background:#131722;border-radius:12px;padding:14px 16px}
-#signals h2{font-size:18px;margin:0 0 6px}#signals ul{list-style:none;margin:0;padding:0}
-#signals li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #2a2e39}
-#signals p{margin:6px 0 0;font-size:14px;color:#b2b5be}
-.sup{color:#2fc79b}.sdown{color:#ff6b76}.sflat{color:#d1d4dc}
-#news:not(:empty){padding:12px 16px;border-radius:8px;background:#fff;color:#111;font-weight:600}
-#round{font-size:15px}
-footer{font-size:14px;margin-top:auto}
-@media(prefers-reduced-motion:reduce){body{transition:none}}
-#databots li{display:block}#databots strong{display:block;margin-top:4px;text-align:left}
-</style></head><body><div id="incoming" role="alertdialog" aria-label="Copy from your other device" hidden><p>Replace the money, trades, rules and picks on this device with the ones in this link?</p><button id="takeyes">Yes, replace</button><button id="takeno">No, keep mine</button></div><main>
-<nav id="sides" aria-label="Page"><button data-side="prices">Prices</button><button data-side="sports">Sports picks</button></nav>
+#bar{height:8px;border-radius:4px;background:#f0475a;overflow:hidden;margin:6px 0}#bar div{height:100%;width:50%;background:#17a673;transition:width .4s}
+#kalshi{display:block;text-align:center;padding:14px 16px;border-radius:14px;background:var(--pick);color:#11141b;font-weight:700;text-decoration:none}
+#range,#round{font-size:15px;color:var(--mut)}
+footer{font-size:14px;color:var(--mut);margin-top:auto}
+/* Cards and lists */
+.c,#signals,#sports .card,#sports .box{background:var(--card);border-radius:18px;padding:16px}
+:is(#bot,#signals,#sports) p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+:is(#bot,#signals,#sports) ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+:is(#bot,#signals,#sports) li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+:is(#bot,#signals,#sports) li small{display:block;color:var(--mut);font-size:13px}:is(#bot,#signals,#sports) li>:last-child{text-align:right;flex:none}
+:is(#bot,#sports) table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+:is(#bot,#sports) :is(th,td){padding:8px 4px;border-top:1px solid var(--line);text-align:right;font-weight:400}:is(#bot,#sports) tr:first-child th{border-top:0;color:var(--mut)}:is(#bot,#sports) th:first-child{text-align:left}
+:is(#bot,#sports) summary{cursor:pointer;min-height:44px;padding:10px 0}
+h2,h3{line-height:1.25}#signals h2,.c h2,#sports .box h2{font-size:18px;margin:0 0 8px}
+/* Bot */
+#bot{display:flex;flex-direction:column;gap:14px}
+#hero{padding:18px 16px 16px}#hero small{font-size:14px;color:var(--mut)}
+#bal{display:block;font-size:clamp(52px,16vw,76px);line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#balch{font-size:15px!important;font-weight:600;margin:2px 0 0!important}#balch.sup{color:var(--up)}#balch.sdown{color:var(--down)}
+#grow{display:block;width:100%;height:150px;margin:14px 0 4px;overflow:visible}#grow text{fill:var(--mut);font-size:12px}
+#today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}#today div,#totals div{background:var(--soft);border-radius:12px;padding:10px 12px}
+#today b,#totals b{display:block;font-size:19px;line-height:1.3;font-variant-numeric:tabular-nums}
+#run{width:100%;font-size:19px;font-weight:800;min-height:60px;border-radius:16px;background:#2fd08a;color:#04150d}#run[aria-pressed=true]{background:#e2384c;color:#fff}
+#countdown{font-size:16px!important;font-weight:600;color:var(--ink)!important;text-align:center;margin:0!important;font-variant-numeric:tabular-nums}
+#set h3{font-size:15px;margin:18px 0 8px}#set h2+h3{margin-top:4px}#times button{flex:1 1 30%}#ownbox{display:block;margin:12px 0 0}
+input{font:inherit;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #7a8294;background:var(--soft);color:var(--ink)}#own{width:110px;margin-left:8px}
+#totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#totals small{color:var(--mut);font-size:13px}#score{overflow-x:auto}
+#done li>:first-child{position:relative;padding-left:18px}#done li>:first-child::before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:var(--mut)}#done li.won>:first-child::before{background:var(--up)}#done li.lost>:first-child::before{background:var(--down)}
+#wipe{width:100%;margin-top:10px}#databots li{display:block}#databots strong{display:block;margin-top:2px;text-align:left!important}
+#rules li>div:first-child{flex:1}#rules li button{min-width:64px}#rules li button[aria-pressed=true]{background:var(--pick);color:#11141b}#rules h3{font-size:16px;margin:16px 0 6px}#tested,#give{margin-top:10px}
+#linkbox label{display:block;margin-top:12px}#take{width:100%}
+#more details+details{border-top:1px solid var(--line)}
+#incoming{position:fixed;inset:auto 12px calc(84px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--soft);border:1px solid #7a8294;border-radius:16px;padding:14px;max-width:520px;margin:auto}#incoming button{margin-right:10px;background:var(--card)}
+#toast{position:fixed;inset:12px 12px auto;z-index:10;max-width:480px;margin:auto;padding:13px 16px;border-radius:14px;background:var(--pick);color:#11141b;font-weight:600;transform:translateY(-140%);transition:transform .3s;visibility:hidden}#toast.show{transform:none;visibility:visible}
+/* Sports */
+#sports{display:flex;flex-direction:column;gap:12px}#sports h1{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin:4px 0 0}#sports>p{margin:0}
+#sports .card h2{font-size:19px;margin:0;display:flex;justify-content:space-between;gap:12px}#sports .card h2 b{color:var(--up);flex:none;font-size:24px;font-variant-numeric:tabular-nums}
+#sports .card small{display:block;color:var(--mut);font-size:13px}#sports .votes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0;font-size:13px}
+#sports .votes div{background:var(--soft);border-radius:10px;padding:7px 8px}#sports .votes b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+#sports .go{display:block;text-align:center;padding:13px 14px;border-radius:14px;background:#2fd08a;color:#04150d!important;font-weight:700;text-decoration:none;margin-bottom:8px}#sports .pays{font-size:16px;margin:8px 0 0;color:var(--ink)}#sports .legs{margin:10px 0 12px}#sports .legs a{display:inline-block;padding:10px 0}#sports .card button{width:100%}#sports .card button[aria-pressed=true]{background:var(--pick);color:#11141b}
+#care{font-size:14px;margin:0;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){body,#toast,#bar div{transition:none}}
+</style></head><body><nav id="sides" aria-label="Page"><button data-side="prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Prices</button><button data-side="bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14v10H5zM12 9V5M9 13.5v1M15 13.5v1M2 13v3M22 13v3"/></svg>Bot</button><button data-side="sports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 20h8"/></svg>Sports</button></nav><div id="toast" role="status"></div><div id="incoming" role="alertdialog" aria-label="Copy from your other device" hidden><p>Replace the money, trades, rules and picks on this device with the ones in this link?</p><button id="takeyes">Yes, replace</button><button id="takeno">No, keep mine</button></div><main>
 <nav id="assets" aria-label="What to track"><button data-a="btc">Bitcoin</button><button data-a="eth">Ethereum</button><button data-a="gold">Gold</button></nav>
 <h1 id="name"></h1>
 <div role="status"><p id="verdict">Loading…</p></div>
@@ -91,25 +110,26 @@ footer{font-size:14px;margin-top:auto}
 <div id="chart" role="img" aria-label="Candle chart. Green candles closed higher, red candles closed lower."></div>
 <nav id="tools" aria-label="Indicators"><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button><button id="reset">Reset zoom</button></nav></div>
 <section id="signals" hidden><h2 id="overall"></h2><ul id="votes"></ul><p>Indicators only describe recent moves and are often wrong. This is not financial advice.</p></section>
-<section id="bot"><h2>Practice bot</h2>
-<p>Pretend money only. One bot starts with 50¢ and tries to grow it with real Bitcoin, Ethereum and gold prices. It has learned from years of past prices which chart rules to trust, and five data bots and the news can stop a bad trade.</p>
-<h3>Profit target</h3><nav id="plans" aria-label="Profit target"><button data-p="quick">+0.1% quick</button><button data-p="two">+2%</button><button data-p="three">+3%</button></nav><p id="plan"></p>
+<section id="bot">
+<div class="c" id="hero"><small>Practice balance, after fees</small><b id="bal"></b><p id="balch"></p><svg id="grow" role="img" aria-label="Balance over time"></svg>
+<div id="today"><div><small>Won today</small><b id="tw"></b></div><div><small>Lost today</small><b id="tl"></b></div><div><small>Today</small><b id="tp"></b></div></div></div>
+<button id="run" aria-pressed="false">Run bot</button><p id="countdown" role="timer" hidden></p>
+<div class="c"><h2>Trades now</h2><ul id="open"></ul><p id="botnote" role="status"></p></div>
+<div class="c" id="set"><h2>Settings</h2><h3>Profit target</h3><nav id="plans" aria-label="Profit target"><button data-p="quick">+0.1% quick</button><button data-p="two">+2%</button><button data-p="three">+3%</button></nav><p id="plan"></p>
+<div id="stylebox"><h3>What matters more?</h3><nav id="styles" aria-label="What matters more"><button data-z="often">Win often</button><button data-z="small">Small losses</button></nav><p id="stylesay"></p></div>
 <h3>How it decides</h3><nav id="brains" aria-label="How it decides"><button data-k="smart">Smart (learned)</button><button data-k="simple">Simple</button></nav><p id="brainsay"></p>
 <h3>Run for how long?</h3><nav id="times" aria-label="How long to run"><button data-t="15">15 min</button><button data-t="30">30 min</button><button data-t="60">1 hour</button><button data-t="120">2 hours</button><button data-t="own">My own</button><button data-t="0">No limit</button></nav>
 <label id="ownbox" hidden>Minutes <input id="own" type="number" inputmode="numeric" min="1" max="1440" step="1"></label>
-<button id="run" aria-pressed="false">Run bot</button><p id="countdown" role="timer" hidden></p>
-<div id="totals"><div><small>Practice profit</small><b id="gross"></b></div><div><small>Wins</small><b id="hits"></b></div></div>
-<p id="botnote" role="status"></p>
-<ul id="open"></ul>
-<div id="score"></div><p id="saved"></p>
-<h3>Trade log</h3><ul id="done"></ul><button id="wipe">Start over</button>
+<h3>Trade alerts</h3><button id="tell" aria-pressed="false" style="width:100%"></button><p>A message when the bot opens or closes a trade while the app is running.</p></div>
+<div class="c"><h2>Trade history</h2><ul id="done"></ul></div>
+<div class="c"><h2>All results</h2><div id="totals"><div><small>Profit before fees</small><b id="gross"></b></div><div><small>Wins</small><b id="hits"></b></div></div><div id="score"></div><p id="saved"></p><button id="wipe">Start over</button></div>
+<div class="c" id="more"><h2>More about the bot</h2><p style="margin-bottom:8px">Pretend money only. It starts with 50¢ and uses real Bitcoin, Ethereum and gold prices. It has learned from years of past prices which chart rules to trust, and five data bots and the news can stop a bad trade.</p>
 <details id="rulebox"><summary>The 100 rules it uses (<span id="ruleon"></span> on)</summary><p>Tap a rule to switch it on or off. The arrows show how each rule votes now on Bitcoin, Ethereum and gold. Smart mode uses the chart rules (1 to 59) that are on. Rules marked "not tested" were not part of the tests on past prices.</p><button id="tested">Back to the tested settings</button><div id="rules"></div></details>
 <details id="databox"><summary>The five data bots</summary><p id="datanote"></p><ul id="databots"></ul></details>
 <details><summary>News it read</summary><p id="newsnote"></p><ul id="heads"></ul></details>
-<details><summary>Test results: Smart against Simple</summary><p>Both were tested on past prices that Smart had never seen: 2025 and 2026 for +2% and +3%, and December 2026 for +0.1%. Simple made 8,204 practice trades and Smart made 7,252.</p><table><tr><th>Target</th><th>Simple wins</th><th>Smart wins</th><th>Simple, no fees</th><th>Smart, no fees</th><th>Smart, 0.5% fee</th></tr><tr><th>+2%</th><td>77%</td><td>85%</td><td>+$0.58</td><td>+$0.89</td><td>−$9.11</td></tr><tr><th>+3%</th><td>72%</td><td>82%</td><td>+$1.77</td><td>+$0.64</td><td>−$9.36</td></tr><tr><th>+0.1%</th><td>91%</td><td>91%</td><td>$0.00</td><td>−$0.09</td><td>−$10.09</td></tr></table>
-<p style="margin-top:10px">The money columns are the average per $1,000 trade. Smart wins more often at +2% and +3%, mostly on gold, but it does not clearly make more money: a loss is much bigger than a win. After fees both lose. Smart was not better on Bitcoin or at +0.1%. News, the Kalshi round and following Bitcoin were not in these tests.</p></details>
+<details><summary>Test results</summary><p>Smart mode on past prices it did not learn from: 2025 and 2026 for +2% and +3%, and December 2026 for +0.1%. Money is the average per $1,000 trade.</p><div style="overflow-x:auto"><table><tr><th>Setting</th><th>Trades</th><th>Wins</th><th>No fees</th><th>0.5% fee</th></tr><tr><th>+2%, Win often</th><td>438</td><td>82%</td><td>−$0.49</td><td>−$10.49</td></tr><tr><th>+2%, Small losses</th><td>865</td><td>65%</td><td>+$0.79</td><td>−$9.21</td></tr><tr><th>+3%, Win often</th><td>634</td><td>79%</td><td>−$0.17</td><td>−$10.17</td></tr><tr><th>+3%, Small losses</th><td>732</td><td>57%</td><td>+$0.32</td><td>−$9.68</td></tr><tr><th>+0.1% quick</th><td>4,930</td><td>91%</td><td>−$0.09</td><td>−$10.09</td></tr></table></div><p style="margin-top:10px">Every setting about breaks even before fees and loses after them. Win often wins more, but its losses are bigger. Small losses wins less, but no loss was bigger than 2%. News, the Kalshi round and following Bitcoin were not in these tests.</p></details>
 <details><summary>Kalshi demo account bot (Windows PC)</summary><p>A separate small program for your computer. It trades Kalshi's 15-minute Bitcoin and Ethereum rounds on Kalshi's demo site with fake money. It cannot reach a real account.</p><p><a href="kalshi-demo.zip" download>Download it</a>, unzip it, and follow READ-ME-FIRST. You need a free demo account from <a href="https://demo.kalshi.co" target="_blank" rel="noopener">demo.kalshi.co</a>. In tests on 675 past real rounds, this way of trading lost money after fees.</p></details>
-<details id="linkbox"><summary>Use it on my phone and my PC</summary><p>This copies your money, trades, rules and sports picks to your other device. It is a copy, not a live connection, so run the bot on one device at a time and copy again when you switch.</p><button id="give">Copy my link</button><p id="gave" role="status"></p><label>On the other device, open the link or paste it here <input id="take" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste link"></label></details></section>
+<details id="linkbox"><summary>Use it on my phone and my PC</summary><p>This copies your money, trades, rules and sports picks to your other device. It is a copy, not a live connection, so run the bot on one device at a time and copy again when you switch.</p><button id="give">Copy my link</button><p id="gave" role="status"></p><label>On the other device, open the link or paste it here <input id="take" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste link"></label></details></div></section>
 <div id="range"></div>
 <div id="round" hidden><span id="target"></span></div>
 <a id="kalshi" href="https://kalshi.com/markets/kxbtc15m" target="_blank" rel="noopener">Open Bitcoin on Kalshi</a>
@@ -504,8 +524,12 @@ const PLANS={
   quick:{tp:.001,sl:.01,hold:4*3600,every:60,view:'15m',cool:900,say:'Takes profit at +0.1% and gets out at −1%. Trades last minutes.'},
   two:{tp:.02,sl:.06,hold:240*3600,every:3600,view:'7d',cool:4*3600,say:'Takes profit at +2% and gets out at −6%. Trades can last days.'},
   three:{tp:.03,sl:.06,hold:240*3600,every:3600,view:'7d',cool:4*3600,say:'Takes profit at +3% and gets out at −6%. Trades can last days.'}};
+// The small stop-loss versions of the two bigger targets.
+PLANS.two2={...PLANS.two,sl:.02,trail:1,say:'Takes profit at +2% and gets out at −2%. Once it is halfway to the target, it keeps at least half of the best gain. Trades can last days.'};
+PLANS.three2={...PLANS.three,sl:.02,trail:1,say:'Takes profit at +3% and gets out at −2%. Once it is halfway to the target, it keeps at least half of the best gain. Trades can last days.'};
 const START=.5,FEE=.005,LIMIT=.1,GOAL=.05,NEED=.2; // starts with 50 cents; trades when votes are at least 60 to 40
-let plan=recall('plan',PLANS,'three'),botSeen=0;
+let plan=recall('plan',{quick:1,two:1,three:1},'two'),style=recall('style',{often:1,small:1},'often'),botSeen=0;
+const pid=()=>plan!=='quick'&&style==='small'?plan+'2':plan; // which set of targets is in use
 const TIMES={15:1,30:1,60:1,120:1,own:1,0:1};
 let lasts=recall('lasts',TIMES,'60'),own=60;try{const v=Math.round(+localStorage.getItem('own'));if(v>=1&&v<=1440)own=v}catch{}
 let rules=new Set(Ideas.TESTED);try{const o=JSON.parse(localStorage.getItem('rules'));if(Array.isArray(o))rules=new Set(o.filter(n=>Number.isInteger(n)&&n>0&&n<=100))}catch{}
@@ -519,18 +543,18 @@ async function getNews(){
 }
 // The five data bots run online every half hour. Their numbers can stop a trade in Smart mode.
 let facts=null,factsAt=0,smart=recall('brain',{smart:1,simple:1},'smart');
-const newFacts=()=>facts&&now()-facts.updated<36*3600?facts.signals:null,leanOf=a=>Brain.outside(a,plan,newFacts());
+const newFacts=()=>facts&&now()-facts.updated<36*3600?facts.signals:null,leanOf=a=>Brain.outside(a,pid(),newFacts());
 async function getFacts(){
   if(now()-factsAt<600)return;factsAt=now();
   try{const r=await fetch(NEWS.replace('news.json','data.json')+'?t='+Math.floor(now()/300),{signal:AbortSignal.timeout(10000)}),n=await r.json();if(r.ok&&Number.isFinite(n.updated)&&n.signals&&n.series&&n.bots)facts=n}
   catch(e){factsAt=now()-540;console.warn('data',e)}
 }
-const blank=()=>({open:{},done:[],n:0,right:0,even:0,money:START,saved:0,boost:0,fees:0,worst:0,day:'',dayStart:START,count:0,streak:0,cool:{}});
+const blank=()=>({open:{},done:[],hist:[],n:0,right:0,even:0,money:START,saved:0,boost:0,fees:0,worst:0,day:'',dayStart:START,count:0,streak:0,cool:{}});
 let bot={on:false,x:blank()},running=false,botPrice={},botMinute={},botBusy=false,botError=false;
 try{
   const o=JSON.parse(localStorage.getItem('bot5')),x=o?.x;
   if(x&&Array.isArray(x.done)&&['n','right','even','money','saved','fees','worst','dayStart'].every(q=>Number.isFinite(x[q]))){
-    bot.x={...blank(),...x,open:x.open||{},cool:x.cool||{}};
+    bot.x={...blank(),...x,open:x.open||{},cool:x.cool||{},hist:Array.isArray(x.hist)?x.hist.filter(h=>Number.isFinite(h?.[0])&&Number.isFinite(h[1])):[]};
     for(const a in bot.x.open){const t=bot.x.open[a];if(!A[a]||!(t.stake>0)||!(t.entry>0)||!PLANS[t.plan]||Math.abs(t.side)!==1)delete bot.x.open[a]}
     if(o.from)bot.from=o.from;
     if(o.until>0)bot.until=o.until;if(o.seen>0)botSeen=o.seen;if(o.ended>0)bot.ended=o.ended;
@@ -549,12 +573,21 @@ function shut(a,p,why){
   // Half of a win is put away and the other half goes onto the next trade, if those rules are on.
   if(gross>0){const half=rules.has(90)?gross/2:0;x.saved+=half;x.money+=gross-half;x.boost=rules.has(91)?gross/2:0}else x.money+=gross;
   x.worst=Math.min(x.worst,gross);x.fees+=t.stake*FEE*(1+p/t.entry);
-  x.done.unshift({a,side:t.side,entry:t.entry,exit:p,gross,why,note:t.note,from:t.at,at:now()});x.done.length=Math.min(x.done.length,50);
+  const cost=t.stake*FEE*(1+p/t.entry);
+  x.done.unshift({a,cost,side:t.side,entry:t.entry,exit:p,gross,why,note:t.note,from:t.at,at:now()});x.done.length=Math.min(x.done.length,200);
+  track(true);tell(A[a].name+': '+(gross>1e-9?'won ':gross<-1e-9?'lost ':'even ')+coins(gross),'Closed at '+usd(p)+'. Fees not included.');
   x.streak=why==='loss'?x.streak+1:gross>1e-9?0:x.streak;
   if(why==='loss'){
     if(rules.has(85))x.cool[a]=now()+o.cool;
     if(rules.has(86)&&x.streak>=3){for(const k in A)x.cool[k]=now()+3*o.cool;x.streak=0}
   }else if(why!=='stop'&&why!=='timer')delete botMinute[a]; // look for the next trade straight away
+}
+// The balance after fees, saved about once a minute for the chart. Old points are thinned out.
+function track(force){const x=bot.x,h=x.hist,v=Math.max(0,START+total(x)-x.fees);if(!h.length||force||now()-h.at(-1)[0]>=60)h.push([Math.round(now()),+v.toFixed(6)]);if(h.length>400)x.hist=h.filter((_,i)=>i%2===0||i>300)}
+let tellOn=recall('tell',{1:1,0:1},'0')==='1',toastFor=0;
+async function tell(title,body){
+  $('toast').textContent=title+'. '+body;$('toast').classList.add('show');clearTimeout(toastFor);toastFor=setTimeout(()=>$('toast').classList.remove('show'),5000);
+  try{if(tellOn&&Notification.permission==='granted')(await navigator.serviceWorker.getRegistration())?.showNotification(title,{body,icon:'icon-192.png',tag:'trade',renotify:true})}catch{}
 }
 const timeUp=()=>bot.until&&now()>=bot.until;
 function enter(a,side,entry,note,size=1){
@@ -565,7 +598,8 @@ function enter(a,side,entry,note,size=1){
   // No trade may use more than half of the bot's trading money, or more than what is free.
   const used=Object.values(x.open).reduce((q,t)=>q+t.stake,0),stake=Math.min(x.money/3*size+x.boost,x.money/2,x.money-used);
   if(stake<.001)return;
-  x.boost=0;x.count++;x.open[a]={side,entry,at:now(),stake,plan,note};
+  x.boost=0;x.count++;x.open[a]={side,entry,at:now(),stake,plan:pid(),note};
+  tell(A[a].name+': '+(side>0?'bought (up)':'sold (down)'),'At '+usd(entry)+'. Target '+usd(entry*(1+side*PLANS[pid()].tp))+'.');
 }
 // Work out what happened to an open trade while the app was closed.
 async function catchUp(a){
@@ -587,8 +621,8 @@ function leader(d,p){ // who leads the 15-minute round: up, down or too close to
 }
 async function work(){
   if(!running||botBusy||document.hidden&&now()-botSeen<30)return; // slower in a background tab
-  botBusy=true;let ok=0;const o=PLANS[plan],away=now()-botSeen>60,mine=bot,x=bot.x;
-  const gone=()=>!running||bot!==mine||PLANS[plan]!==o;
+  botBusy=true;let ok=0;const o=PLANS[pid()],away=now()-botSeen>60,mine=bot,x=bot.x;
+  const gone=()=>!running||bot!==mine||PLANS[pid()]!==o;
   await Promise.all([getNews(),getFacts()]);
   for(const a of Object.keys(A)){ // Bitcoin first, because Ethereum can follow it
     try{
@@ -604,19 +638,20 @@ async function work(){
       if(gone())break;
       if(d.length<130)continue;
       const T=Ideas.tools(d),n=Math.sign(newsOf(a)?.side)||0,extra={[Ideas.NEWS]:n,[Ideas.ROUND]:plan==='quick'&&a!=='gold'?leader(raw,p):0,[Ideas.LEAD]:a==='eth'?views.btc?.lean||0:0},
-        W=Ideas.votes(T,rules,extra),i=d.length-1,w=W[i],z=smart==='smart'?Brain.think(T,i,rules,plan,a,leanOf(a)):Ideas.decide(T,W,i,rules,NEED),lean=z.side||z.lean||0;
+        W=Ideas.votes(T,rules,extra),i=d.length-1,w=W[i],z=smart==='smart'?Brain.think(T,i,rules,pid(),a,leanOf(a)):Ideas.decide(T,W,i,rules,NEED),lean=z.side||z.lean||0;
+      if(z.side&&smart==='smart'){const k=Ideas.S.findIndex((q,k)=>q[1]&&rules.has(63+k)&&q[1](T,i,z.side));if(k>=0){z.side=0;z.why=Ideas.S[k][0]}}
       if(z.side&&rules.has(81)&&n===-z.side){z.side=0;z.why='Skip when the news disagrees'}
       botMinute[a]=slot;
       views[a]={up:w.up,dn:w.dn,lean,why:z.why,chance:z.chance,by:Object.fromEntries(Ideas.V.map((_,k)=>[k+1,k<59?T['v'+(k+1)]?.[i]:extra[k+1]]))};
       t=x.open[a];
       if(t&&lean===-t.side&&(rules.has(96)||rules.has(97)&&worth(t,p)>0)){shut(a,p,'turn');botMinute[a]=slot}
       const atr=T.atr(),wild=atr[i]>1.5*atr.slice(-100).reduce((q,v)=>q+v,0)/Math.min(100,atr.length);
-      enter(a,z.side,p,z.chance?'about '+Math.round(100*z.chance)+'% chance to win':w.up+' rules said up, '+w.dn+' said down',(rules.has(92)&&x.streak>0?.5:1)*(rules.has(93)&&wild?.5:1)*(rules.has(94)&&Math.abs(w.share)>=.5?1.4:1));
+      enter(a,z.side,p,z.chance?'about '+Math.round(100*z.chance)+'% chance to win':w.up+' rules said up, '+w.dn+' said down',(rules.has(92)&&x.streak>0?.5:1)*(rules.has(93)&&wild?.5:1)*(rules.has(94)&&Math.abs(w.share)>=.5?1.4:1)*(z.size||1));
     }catch(e){console.warn('bot',a,e)}
   }
   if(ok)botSeen=bot.seen=now();botError=!ok;botBusy=false;
   if(bot===mine&&running&&timeUp()&&!anyOpen()){running=bot.on=false;bot.ended=bot.until;bot.until=0;awake()}
-  if(bot===mine)keep();showBot();
+  if(bot===mine){if(ok)track();keep()}showBot();
 }
 const at=(t,a)=>botPrice[a]??t.entry;
 const total=x=>{let g=x.money+x.saved-START;for(const a in x.open)g+=worth(x.open[a],at(x.open[a],a));return g};
@@ -626,14 +661,32 @@ function countdown(){
   c.textContent=running?!bot.until?'No time limit':l?'Shuts down in '+(l>=3600?Math.floor(l/3600)+':'+z(Math.floor(l/60)%60):Math.floor(l/60))+':'+z(l%60):'Time is up. Closing the last trades…':bot.ended?'Shut down by itself at '+time(bot.ended,{hour:'numeric',minute:'2-digit'})+'. All trades are closed.':'';
 }
 setInterval(countdown,1000);
+function showBalance(x,g){
+  const v=Math.max(0,START+g-x.fees),d=v-START,t=x.done.filter(d=>new Date(d.at*1000).toDateString()===today()),net=t.reduce((q,d)=>q+d.gross-(d.cost||0),0);
+  $('bal').textContent=coins(v);$('balch').textContent=Math.abs(d)<5e-5?'Started with 50¢':cash(d)+' ('+(d>0?'+':'−')+Math.abs(d/START*100).toFixed(1)+'%) since the start';$('balch').className=Math.abs(d)<5e-5?'':toneOf(d);
+  const w=t.filter(d=>d.gross>1e-9).length,l=t.filter(d=>d.gross<-1e-9).length;$('tw').textContent=w;$('tw').className=w?'sup':'sflat';$('tl').textContent=l;$('tl').className=l?'sdown':'sflat';$('tp').textContent=t.length?cash(net):'0¢';$('tp').className=t.length?toneOf(net):'sflat';
+  $('tell').textContent=tellOn?'Trade alerts are on':'Turn on trade alerts';$('tell').setAttribute('aria-pressed',tellOn);
+  grow(x,v);
+}
+function grow(x,v){ // the line is green above the 50 cents it started with and red below
+  const s=$('grow'),W=s.clientWidth,H=150;if(!W)return;
+  const N=(t,a,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(text)e.textContent=text;return e};
+  const h=[...x.hist,[now(),v]];if(h.length<2)h.unshift([now()-60,v]);
+  const lo=Math.min(START,...h.map(p=>p[1])),hi=Math.max(START,...h.map(p=>p[1])),pad=Math.max((hi-lo)*.15,.002),t0=h[0][0],t1=Math.max(h.at(-1)[0],t0+1),X=t=>(t-t0)/(t1-t0)*(W-10)+2,Y=q=>H-22-(q-lo+pad)/(hi-lo+2*pad)*(H-34),pts=h.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)),y0=Y(START),c=v<START-5e-5?'var(--down)':'var(--up)',long=t1-t0>86400,when=t=>time(t,long?{month:'short',day:'numeric'}:{hour:'numeric',minute:'2-digit'});
+  s.setAttribute('viewBox','0 0 '+W+' '+H);s.setAttribute('aria-label','Balance over time, now '+coins(v));
+  s.replaceChildren(N('path',{d:'M'+pts.join('L')+'L'+X(h.at(-1)[0])+' '+y0+'L'+X(t0)+' '+y0+'Z',fill:c,opacity:.16}),N('line',{x1:0,x2:W,y1:y0,y2:y0,stroke:'var(--mut)','stroke-dasharray':'3 5',opacity:.7}),N('path',{d:'M'+pts.join('L'),fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}),N('circle',{cx:X(h.at(-1)[0]),cy:Y(v),r:4.5,fill:c}),
+    N('text',{x:0,y:v<START?y0-7:y0+16},'50¢ start'),N('text',{x:0,y:H-2},when(t0)),N('text',{x:W,y:H-2,'text-anchor':'end'},'Now'));
+}
+new ResizeObserver(()=>grow(bot.x,Math.max(0,START+total(bot.x)-bot.x.fees))).observe($('grow'));
 function showBot(){
   countdown();press('t',lasts);$('ownbox').hidden=lasts!=='own';
   const x=bot.x,g=total(x),none=!x.n&&!anyOpen();
-  $('plan').textContent=PLANS[plan].say;press('p',plan);press('k',smart);$('brainsay').textContent=smart==='smart'?'Trusts the rules that worked in the past more, and waits when it is not sure enough.':'The old way: every rule gets one vote.';
+  showBalance(x,g);
+  $('plan').textContent=PLANS[pid()].say;press('p',plan);press('k',smart);press('z',style);$('stylebox').hidden=plan==='quick';$('stylesay').textContent=style==='often'?'Wins more often, but a loss can be up to −6%.':'Gets out at −2% and puts more on its surest trades. It wins less often.';$('brainsay').textContent=smart==='smart'?'Trusts the rules that worked in the past more, takes only its surest trades, and never goes against the long trend.':'The old way: every rule gets one vote.';
   $('gross').textContent=none?'0¢':cash(g);$('gross').className=none?'sflat':toneOf(g);
   $('hits').textContent=x.n?x.right+' of '+x.n+' ('+Math.round(100*x.right/x.n)+'%)':'–';
-  $('run').textContent=running?'STOP: close all trades now':'Run bot';$('run').setAttribute('aria-pressed',running);
-  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. Keep this app open: it only starts new trades while it is open. When you come back, it works out what happened to open trades.'):anyOpen()?'Paused with trades still open. Tap Run bot to carry on.':'Stopped.')+' Profit does not include trading fees; the table shows it with them.';
+  $('run').textContent=running?'Stop and close all trades':'Run bot';$('run').setAttribute('aria-pressed',running);
+  $('botnote').textContent=(running?(botError?'Cannot get prices. Retrying…':'Running. Keep this app open: it only starts new trades while it is open. When you come back, it works out what happened to open trades.'):anyOpen()?'Paused with trades still open. Tap Run bot to carry on.':'Stopped.');
   const cell=(tag,x)=>{const c=document.createElement(tag);c.textContent=x;return c},tr=(...c)=>{const l=document.createElement('tr');l.append(...c);return l},tb=document.createElement('table');
   tb.append(tr(...['','Money','With fees','Worst trade'].map(x=>cell('th',x))),tr(cell('th','My bot'),cell('td',coins(START+g)),cell('td',coins(Math.max(0,START+g-x.fees))),cell('td',x.worst<0?cash(x.worst):'–')));
   const held=Object.keys(A).filter(a=>bot.from?.[a]&&botPrice[a]);
@@ -647,7 +700,7 @@ function showBot(){
     const p=at(t,a),w=worth(t,p);
     return row(A[a].name+' · '+word(t.side),'In at '+usd(t.entry)+', now '+usd(p)+' · target '+usd(t.entry*(1+t.side*PLANS[t.plan].tp)),cash(w),toneOf(w))}));
   const why={profit:'took profit',loss:'cut the loss',time:'time ran out',stop:'you stopped it',timer:'time was up',turn:'votes turned',even:'broke even',trail:'kept part of the gain'};
-  $('done').replaceChildren(...(x.done.length?x.done.slice(0,20).map(d=>row((A[d.a]?.name??d.a)+' · '+word(d.side)+' · '+(why[d.why]??''),usd(d.entry)+' → '+usd(d.exit)+' · '+time(d.at,{hour:'numeric',minute:'2-digit'})+(d.note?' · '+d.note:''),cash(d.gross),toneOf(d.gross))):[row('None yet','The bot can take a while to find a trade.','','')]));
+  $('done').replaceChildren(...(x.done.length?x.done.slice(0,20).map(d=>{const k=d.gross>1e-9?'won':d.gross<-1e-9?'lost':'even',li=row((A[d.a]?.name??d.a)+' · '+k+', '+(why[d.why]??''),word(d.side)+' · '+usd(d.entry)+' → '+usd(d.exit)+' · '+time(d.at,{hour:'numeric',minute:'2-digit'})+(d.note?' · '+d.note:''),cash(d.gross),toneOf(d.gross));li.className=k;return li}):[row('None yet','The bot can take a while to find a trade.','','')]));
   const w={1:'Good for the price','-1':'Bad for the price',0:'Mixed'},got=Object.keys(A).filter(newsOf);
   $('newsnote').textContent=got.length?got.map(a=>A[a].name+': '+newsOf(a).good+' good, '+newsOf(a).bad+' bad. '+w[Math.sign(newsOf(a).side)||0]+'.').join(' ')+' Updated '+time(news.updated,{hour:'numeric',minute:'2-digit'})+'. It judges headlines by their words, so it can get some wrong.':'No fresh news yet. News loads while the bot runs.';
   $('heads').replaceChildren(...got.flatMap(a=>newsOf(a).top.filter(h=>h.score).slice(0,3).map(h=>{const li=row('',A[a].name+' · '+h.from,h.score>0?'Good':'Bad',h.score>0?'sup':'sdown'),l=document.createElement('a');l.textContent=h.title;if(/^https:\/\//.test(h.url))l.href=h.url;l.target='_blank';l.rel='noopener noreferrer';li.firstChild.prepend(l);return li})));
@@ -661,7 +714,7 @@ function showFacts(){
   const say={mood:f===null?'?':Math.round(f)+' of 100 ('+(f<25?'very scared':f<45?'scared':f<=55?'calm':f<=75?'greedy':'very greedy')+')',
     traders:g===null?'?':g>1e-5?'More bets on up':g<-1e-5?'More bets on down':'Even',world:'Stocks '+pct(chg('stocks',5))+', dollar '+pct(chg('dollar',5))+' in a week',
     chain:'Bitcoin: '+flow('btc'),cash:'Digital dollars '+pct(chg('coins',30))+' in a month'};
-  $('datanote').textContent=(newFacts()?'':'These numbers are too old, so the bot ignores them. ')+'Opinion for this target: '+Object.keys(A).map(a=>{const m=Brain.MODELS[plan],v=leanOf(a);return A[a].name+' '+(!Brain.part(plan,a)?.data?'not used':v>m.stop?'leans up':v<-m.stop?'leans down':'no strong opinion')}).join(', ')+'. In Smart mode a strong opinion stops trades the other way. Updated '+time(facts.updated,{hour:'numeric',minute:'2-digit'})+'. The big traders bot is only shown, because there is too little history to test it.';
+  $('datanote').textContent=(newFacts()?'':'These numbers are too old, so the bot ignores them. ')+'Opinion for this target: '+Object.keys(A).map(a=>{const m=Brain.MODELS[pid()],v=leanOf(a);return A[a].name+' '+(!Brain.part(pid(),a)?.data?'not used':v>m.stop?'leans up':v<-m.stop?'leans down':'no strong opinion')}).join(', ')+'. In Smart mode a strong opinion stops trades the other way. Updated '+time(facts.updated,{hour:'numeric',minute:'2-digit'})+'. The big traders bot is only shown, because there is too little history to test it.';
   u.replaceChildren(...Object.entries(facts.bots).map(([k,b])=>row(b.name,b.says+(b.ok<b.of?' · some sources failed, using older numbers':''),say[k]??'')));
 }
 let ruleRows=null;
@@ -689,6 +742,8 @@ $('run').onclick=()=>{
 $('times').onclick=e=>{const v=e.target.dataset.t;if(v){lasts=v;save('lasts',v);if(running){const m=v==='own'?own:+v;bot.until=m?now()+m*60:0;keep()}showBot();if(v==='own')$('own').focus()}};
 $('own').value=own;
 $('own').onchange=()=>{own=Math.min(1440,Math.max(1,Math.round(+$('own').value)||60));$('own').value=own;save('own',own);if(running&&lasts==='own'){bot.until=now()+own*60;keep()}showBot()};
+$('tell').onclick=()=>{tellOn=!tellOn;save('tell',tellOn?'1':'0');if(tellOn)try{Notification.requestPermission()?.catch?.(()=>{})}catch{}showBot()};
+$('styles').onclick=e=>{const v=e.target.dataset.z;if(v&&v!==style){style=v;save('style',v);botMinute={};views={};showBot();work()}};
 $('brains').onclick=e=>{const v=e.target.dataset.k;if(v&&v!==smart){smart=v;save('brain',v);botMinute={};views={};showBot();work()}};
 $('plans').onclick=e=>{const v=e.target.dataset.p;if(v&&v!==plan){plan=v;save('plan',v);botMinute={};views={};showBot();work()}};
 let sure=0;
@@ -699,12 +754,12 @@ $('wipe').onclick=()=>{
 showBot();Promise.all([getNews(),getFacts()]).then(showBot);
 // ---- Copy everything to another device through a link. Nothing is stored online.
 {
-  const KEYS=['bot5','rules','brain','picks','plan','lasts','own'],b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  const KEYS=['bot5','rules','brain','style','picks','plan','lasts','own'],b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
     squeeze=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
   let coming=null;
   async function pack(){
     const o={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!==null)o[k]=v}
-    const c=JSON.parse(JSON.stringify(bot));c.on=false;c.until=0;c.x.done.length=Math.min(c.x.done.length,20);o.bot5=JSON.stringify(c); // arrives paused
+    const c=JSON.parse(JSON.stringify(bot));c.on=false;c.until=0;c.x.done.length=Math.min(c.x.done.length,20);c.x.hist=(c.x.hist||[]).filter((_,i,h)=>i%Math.ceil(h.length/40)===0);o.bot5=JSON.stringify(c); // arrives paused
     return location.href.split('#')[0].split('?')[0]+'#copy='+b64(await squeeze(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw')));
   }
   async function read(text){
@@ -729,7 +784,7 @@ showBot();Promise.all([getNews(),getFacts()]).then(showBot);
 }
 // ---- Sports picks ----
 {
-  const SIDES={prices:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},VW={one:1,pack:1},PY={any:.97,big:.6,risk:.4},BET=.5,AM={1:1,5:1,10:1,20:1,50:1};
+  const SIDES={prices:1,bot:1,sports:1},DAYS={0:1,1:1,all:1},LG={all:1,nba:1,nfl:1,nhl:1},CT={3:1,5:1,10:1,99:1},VW={one:1,pack:1},PY={any:.97,big:.6,risk:.4},BET=.5,AM={1:1,5:1,10:1,20:1,50:1};
   // [name, teams, highest price per team, how often it won and result per $1 after fees on 36-43 past days, highest price of each extra risky team, how many]
   const PACKS=[['Safer three',3,.97,47,-3],['Safer four',4,.97,27,-30],['Safer five',5,.97,18,-44],['2 safe + 1 risky',2,.97,22,-17,.4,1],['3 safe + 1 risky',3,.97,22,1,.4,1],['4 safe + 1 risky',4,.97,14,-13,.4,1],['3 safe + 2 risky',3,.97,6,-34,.4,2],['Risky three',3,.6,16,-19],['Risky four',4,.6,15,33],['Risky five',5,.6,8,25]];
   let put=recall('sput',AM,'10'),side=recall('side',SIDES,'prices'),day=recall('sday',DAYS,'0'),lg=recall('sleague',LG,'all'),count=recall('scount',CT,'5'),shape=recall('sview',VW,'one'),pay=recall('spay',PY,'big'),opened={},data=null,got=0,failed=false,picks=[];
